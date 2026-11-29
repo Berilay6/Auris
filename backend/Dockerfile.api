@@ -17,7 +17,13 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     SUMO_HOME=/usr/local/lib/python3.11/site-packages/sumo \
+    PROJ_LIB=/usr/local/lib/python3.11/site-packages/sumo/data/proj \
+    PROJ_DATA=/usr/local/lib/python3.11/site-packages/sumo/data/proj \
     PYTHONPATH=/app
+
+# PROJ_*: the pip launchers (e.g. /usr/local/bin/duarouter) set these, but tools
+# such as randomTrips.py call $SUMO_HOME/bin/<app> directly when SUMO_HOME is
+# set, and those binaries then print "pj_obj_create: Cannot find proj.db".
 
 # Shared libraries the pip SUMO binaries link against (also needed by headless sumo)
 RUN apt-get update \
