@@ -4,3 +4,6 @@ auris-data/base_network/*.osm -text
 # Base network files are checksummed: keep them byte-identical on every OS
 auris-data/base_network/base.net.xml -text
 auris-data/base_network/*.meta.json -text
+
+# Shell scripts run inside Linux containers: always LF, even on Windows checkouts
+*.sh text eol=lf

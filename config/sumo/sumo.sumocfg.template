@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AURIS — SUMO run configuration template (SCRUM-7, HLD MK1, §3.6)
+
+  Rendered once per job into jobs/<job_id>/sumo.sumocfg with Python
+  string.Template ($${name} placeholders; a literal dollar sign is written as $$$$):
+
+    net_file     absolute path of the network (base.net.xml or a scenario's modified.net.xml)
+    route_file   routes file in the job folder (e.g. routes.rou.xml)
+    begin, end   simulation window in seconds since midnight (07:00–09:00 = 25200–32400)
+    seed         random seed (fixed seed = reproducible run)
+
+  Relative paths below are resolved against the job folder, where the
+  rendered file lives. edgedata.add.xml must be copied into the job folder first.
+-->
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="${net_file}"/>
+        <route-files value="${route_file}"/>
+        <additional-files value="edgedata.add.xml"/>
+    </input>
+
+    <time>
+        <begin value="${begin}"/>
+        <end value="${end}"/>
+    </time>
+
+    <processing>
+        <!-- SUMO default; vehicles stuck longer than this are teleported (counted in statistics) -->
+        <time-to-teleport value="300"/>
+    </processing>
+
+    <output>
+        <statistic-output value="statistics.xml"/>
+    </output>
+
+    <report>
+        <no-step-log value="true"/>
+        <duration-log.statistics value="true"/>
+        <log value="sumo.log"/>
+    </report>
+
+    <random_number>
+        <seed value="${seed}"/>
+    </random_number>
+
+</configuration>

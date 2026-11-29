@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AURIS — per-edge measurement definition (SCRUM-7, HLD MK6, R8)
+
+  Writes one aggregated row per edge for every 300 s interval
+  (07:00–09:00 peak = 24 intervals). Edge data is the main result source;
+  FCD output is never sent to the client (MK6).
+
+  SUMO resolves the relative `file` path against the folder of THIS file.
+  /config is read-only in Docker, so copy this file into the job folder
+  (jobs/<job_id>/) before the run; the output then lands next to it.
+
+  begin/end are not set: the interval follows the simulation begin/end
+  in sumo.sumocfg, so the selected time window (R7) needs no change here.
+-->
+<additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
+
+    <!-- Default attribute set: speed, density, occupancy, waitingTime, timeLoss,
+         traveltime, entered/left, teleported, ... (all values are per edge) -->
+    <edgeData id="edgedata" period="300" file="edgedata-output.xml"
+              excludeEmpty="false" withInternal="false"/>
+
+</additional>
