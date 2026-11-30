@@ -21,7 +21,6 @@ x-python-env: &python-env
   AURIS_CONFIG_DIR: /config
   CELERY_BROKER_URL: redis://auris-broker:6379/0
   CELERY_RESULT_BACKEND: redis://auris-broker:6379/1
-  SUMO_HOME: /usr/share/sumo
   SIMULATION_TIMEOUT_SECONDS: ${SIMULATION_TIMEOUT_SECONDS:-180}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
@@ -161,6 +160,9 @@ services:
     networks: [edge]
     depends_on:
       auris-backend:
+        condition: service_healthy
+      # HLD §3.7.1: the presentation layer starts last, after backend and worker.
+      auris-worker:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost/"]

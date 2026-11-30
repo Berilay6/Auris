@@ -19,6 +19,9 @@ subprocess), R13 (run time), R16 (Docker portability)
   `.../sumo/data/proj`). Without `PROJ_*`, tools that call
   `$SUMO_HOME/bin/<app>` directly (randomTrips, duarouter) print
   "Cannot find proj.db".
+- Never set `SUMO_HOME`, `PROJ_LIB` or `PROJ_DATA` in `docker-compose.yml`.
+  A value there overrides the image and can point to a folder that does not
+  exist. The only source of these paths is the base stage of the Dockerfiles.
 - SUMO resolves a relative output path in an additional file (for example
   `edgedata.add.xml`) against the folder of that file, and `/config` is
   read-only in the containers. Copy `edgedata.add.xml` into `jobs/<id>/` and
@@ -40,3 +43,4 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-11-29 | SCRUM-7 | `edgedata.add.xml` is copied into the job folder before each run (C1) | Beril |
 | 2026-11-29 | SCRUM-7 | R13 measurements run with `--cpus 4 --memory 8g` (C6) | Beril |
 | 2026-11-29 | SCRUM-7 | Fixed seed 42; identical inputs give identical outputs (B5) | Beril |
+| 2026-11-30 | SCRUM-15 | Removed the old apt path `SUMO_HOME: /usr/share/sumo` from compose; SUMO paths come only from the image | Kaan |
