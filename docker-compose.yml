@@ -21,7 +21,6 @@ x-python-env: &python-env
   AURIS_CONFIG_DIR: /config
   CELERY_BROKER_URL: redis://auris-broker:6379/0
   CELERY_RESULT_BACKEND: redis://auris-broker:6379/1
-  SUMO_HOME: /usr/share/sumo
   SIMULATION_TIMEOUT_SECONDS: ${SIMULATION_TIMEOUT_SECONDS:-180}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
@@ -162,6 +161,9 @@ services:
     depends_on:
       auris-backend:
         condition: service_healthy
+      # HLD §3.7.1: the presentation layer starts last, after backend and worker.
+      auris-worker:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost/"]
       interval: 15s
@@ -171,6 +173,40 @@ services:
       resources:
         limits: { cpus: "0.25", memory: 128M }
     restart: unless-stopped
+
+  # --------------------------------------------------------------------------
+  # Test runner — not part of the deployment (profile "test", never started by
+  # `docker compose up`). Reuses the backend image (pytest, httpx and SUMO are
+  # already installed) and bind-mounts ./backend, so tests are never copied
+  # into the image and edits need no rebuild. Rebuild only when requirements/
+  # change: `docker compose build auris-backend`.
+  #
+  #   docker compose run --rm auris-tests                  # all tests
+  #   docker compose run --rm auris-tests -m "not integration"   # unit only
+  #   docker compose run --rm auris-tests -m integration   # SUMO-backed tests
+  #   docker compose run --rm auris-tests tests/unit/storage -v
+  # --------------------------------------------------------------------------
+  auris-tests:
+    image: auris/backend:latest
+    profiles: ["test"]
+    <<: *hardening
+    user: "${AURIS_UID:-1000}:${AURIS_GID:-1000}"
+    environment:
+      <<: *python-env
+      # Tests get a temporary data dir from the auris_data_dir fixture;
+      # the real auris-data folder is not mounted.
+      AURIS_DATA_DIR: /tmp/auris-data-unused
+    # Same folder layout as the repo: some tests find the committed base network
+    # through the repo root (backend/..), so it is mounted read-only beside it.
+    volumes:
+      - ./backend:/repo/backend
+      - ./auris-data/base_network:/repo/auris-data/base_network:ro
+      - ./config:/repo/config:ro
+      - ./config:/config:ro
+    working_dir: /repo/backend
+    network_mode: "none"           # tests never reach the internet
+    entrypoint: ["python", "-m", "pytest", "-p", "no:cacheprovider"]
+    command: []
 
 # ----------------------------------------------------------------------------
 # Ağlar

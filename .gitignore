@@ -1,6 +1,7 @@
 .env
 node_modules/
 frontend/dist/
+.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -8,3 +9,7 @@ __pycache__/
 auris-data/**
 !auris-data/**/
 !auris-data/**/.gitkeep
+!auris-data/base_network/*.osm
+!auris-data/base_network/*.osm.meta.json
+!auris-data/base_network/base.net.xml
+!auris-data/base_network/base.net.xml.meta.json

@@ -1,0 +1,91 @@
+{
+  "file": "base.net.xml",
+  "sha256": "3b49d1128de67eab08bb9ca61330df1a1bf7702e7a25d7310035cc3d60a21818",
+  "size_bytes": 429526,
+  "source_osm_file": "midtown_east.osm",
+  "source_osm_sha256": "aa4f7eaf25d62f45ae327689e12ff3a11cb9ae1d11d1d45c350c04bac9e0b080",
+  "netccfg_file": "netconvert.netccfg",
+  "netccfg_sha256": "97069142b4e5f013cfcae6728f52b9e3bb28ccd1d22209181086db039021c6f3",
+  "pilot_region_config_sha256": "1bfab63474ddbed81fef5cead7bf06da94b1d54a2a30c310d09c6caeae9780a4",
+  "typemap_file": "osm-speeds.typ.xml",
+  "typemap_sha256": "27538655ab6b3f4f17d18f2765b14a5964adb649bfe2186ca9022014f1528f31",
+  "netconvert_version": "Eclipse SUMO netconvert 1.28.0",
+  "topology": {
+    "total_edges": 101,
+    "internal_edges": 182,
+    "total_lanes": 284,
+    "total_length_m": 6973.5,
+    "total_length_km": 6.973,
+    "total_junctions": 57,
+    "internal_junctions": 15,
+    "traffic_light_junctions": 41,
+    "tl_logic_count": 39,
+    "priority_junctions": 13,
+    "dead_end_junctions": 3,
+    "dead_end_ids": [
+      "12673751272",
+      "12834723262",
+      "13346921457"
+    ],
+    "weakly_connected_components": 1,
+    "strongly_connected_component_sizes": [
+      53,
+      1,
+      1,
+      1,
+      1
+    ],
+    "main_scc_ratio": 0.93,
+    "proj_parameter": "+proj=utm +zone=18 +ellps=WGS84 +datum=WGS84 +units=m +no_defs",
+    "net_offset": "-586527.44,-4512057.69",
+    "conv_boundary": "0.00,0.00,778.31,1036.39",
+    "orig_boundary": "-73.975941,40.754897,-73.963562,40.764775",
+    "highway_type_counts": {
+      "highway.primary": 55,
+      "highway.primary_link": 1,
+      "highway.residential": 15,
+      "highway.secondary": 30
+    },
+    "street_edge_counts": {
+      "(unnamed)": 1,
+      "3rd Avenue": 20,
+      "East 49th Street": 2,
+      "East 50th Street": 2,
+      "East 51st Street": 3,
+      "East 52nd Street": 2,
+      "East 53rd Street": 3,
+      "East 54th Street": 2,
+      "East 55th Street": 3,
+      "East 56th Street": 3,
+      "East 57th Street": 10,
+      "East 58th Street": 2,
+      "East 59th Street": 2,
+      "East 60th Street": 3,
+      "East 61st Street": 2,
+      "Lexington Avenue": 16,
+      "Park Avenue": 25
+    },
+    "avenue_directions": {
+      "Lexington Avenue": {
+        "southbound": 16
+      },
+      "3rd Avenue": {
+        "northbound": 20
+      },
+      "Park Avenue": {
+        "northbound": 12,
+        "southbound": 13
+      }
+    },
+    "warnings": [
+      "Warning: Reducing junction cluster 42432856,6680686985,6680686987,8133385387,8133385388,9177540204 (parallel incoming 465000799#2,710571393#2).",
+      "Warning: Not joining junctions 42432856,6680686985,6680686987,8133385387,8133385388,9177540204 (after reduction).",
+      "Warning: Reducing junction cluster 10125255946,42443615,6680686184 (parallel incoming 710571388#2,710571389#2).",
+      "Warning: The traffic light '12673751272' does not control any links; it will not be build.",
+      "Warning: Could not build program '0' for traffic light '12673751272'",
+      "Warning: The traffic light '12834723262' does not control any links; it will not be build.",
+      "Warning: Could not build program '0' for traffic light '12834723262'"
+    ]
+  },
+  "generated_at": "2026-11-25T07:13:03Z"
+}

@@ -1,0 +1,61 @@
+# syntax=docker/dockerfile:1
+# ============================================================================
+# Build context: ./backend  (docker-compose.yml → auris-worker.build)
+#
+# The "base" stage must be IDENTICAL to Dockerfile.api (SCRUM-13): Python 3.11
+# slim + pip SUMO 1.28.0 + non-root user. If you change one, update both so
+# Docker BuildKit shares the cached base + SUMO layers across both images.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# Shared base: Python + SUMO 1.28.0 + non-root user
+# ---------------------------------------------------------------------------
+FROM python:3.11-slim-bookworm AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    SUMO_HOME=/usr/local/lib/python3.11/site-packages/sumo \
+    PROJ_LIB=/usr/local/lib/python3.11/site-packages/sumo/data/proj \
+    PROJ_DATA=/usr/local/lib/python3.11/site-packages/sumo/data/proj \
+    PYTHONPATH=/app
+
+# PROJ_*: the pip launchers (e.g. /usr/local/bin/duarouter) set these, but tools
+# such as randomTrips.py call $SUMO_HOME/bin/<app> directly when SUMO_HOME is
+# set, and those binaries then print "pj_obj_create: Cannot find proj.db".
+
+# Shared libraries the pip SUMO binaries link against (also needed by headless sumo)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       libgl1 libx11-6 libxext6 libxrender1 libatomic1 libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install "eclipse-sumo==1.28.0"
+
+# Compose overrides the user with AURIS_UID/AURIS_GID
+ARG AURIS_UID=1000
+ARG AURIS_GID=1000
+RUN groupadd --gid "${AURIS_GID}" auris \
+    && useradd --uid "${AURIS_UID}" --gid auris --no-create-home \
+       --home-dir /nonexistent --shell /usr/sbin/nologin auris
+
+WORKDIR /app
+
+# ---------------------------------------------------------------------------
+# Worker image
+# ---------------------------------------------------------------------------
+FROM base AS worker
+
+# Dependencies first: when only the code changes, this layer comes from cache.
+COPY requirements/base.txt requirements/worker.txt ./requirements/
+RUN pip install -r requirements/worker.txt
+
+COPY auris ./auris
+
+USER auris
+
+# Compose already provides this command; keeping it here lets the image run
+# on its own as well (docker run auris/worker).
+CMD ["celery", "--app=auris.simulation.celery_app", "worker", \
+     "--concurrency=1", "--prefetch-multiplier=1", \
+     "--queues=simulation", "--loglevel=INFO"]
