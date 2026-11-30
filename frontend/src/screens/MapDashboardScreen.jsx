@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import midtownEastOsmRaw from '../../../auris-data/base_network/midtown_east.osm?raw';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NetworkMap from '../components/map/NetworkMap.jsx';
 import ApiStatusBadge from '../components/common/ApiStatusBadge.jsx';
 import KpiCards from '../components/panels/KpiCards.jsx';
@@ -7,6 +6,17 @@ import TimeRangePicker from '../components/panels/TimeRangePicker.jsx';
 import { PILOT_REGION } from '../constants/mapConfig.js';
 import { DEFAULT_TIME_WINDOW_ID, getTimeWindow } from '../constants/timeWindows.js';
 import { parseOsmXml } from '../utils/osmParser.js';
+
+const OSM_DATA_URL = '/data/midtown_east.osm';
+
+async function loadOsmNetwork(signal) {
+  const response = await fetch(OSM_DATA_URL, { signal });
+  if (!response.ok) {
+    throw new Error(`${OSM_DATA_URL} yüklenemedi (HTTP ${response.status})`);
+  }
+  const xmlText = await response.text();
+  return parseOsmXml(xmlText);
+}
 
 // S1 başlangıç KPI kartları – simülasyon/AS2 yanıtıyla güncellenecek.
 const PLACEHOLDER_KPIS = [
@@ -17,14 +27,11 @@ const PLACEHOLDER_KPIS = [
 
 /**
  * S1 – Harita Paneli (Map Dashboard)
- * Sol %80: NetworkMap (auris-data/base_network/midtown_east.osm çevrimdışı yol ağı)
+ * Sol %80: NetworkMap (/data/midtown_east.osm çevrimdışı yol ağı)
  * Sağ %20: Karar Destek Paneli
  */
 export default function MapDashboardScreen() {
   const mapRef = useRef(null);
-
-  // `midtown_east.osm` dosyasını internetten bağımsız olarak ayrıştır
-  const initialNetwork = useMemo(() => parseOsmXml(midtownEastOsmRaw), []);
 
   // --- Temel S1 state'leri ---
   const [selectedTimeWindow, setSelectedTimeWindow] = useState(DEFAULT_TIME_WINDOW_ID);
@@ -32,9 +39,30 @@ export default function MapDashboardScreen() {
   const [kpis, setKpis] = useState(PLACEHOLDER_KPIS); // eslint-disable-line no-unused-vars
 
   // --- Yol ağı & seçim (Edge/Node katmanı + S2 Drawer) ---
-  const [network, setNetwork] = useState(initialNetwork);
-  const [isRegionLoading, setIsRegionLoading] = useState(false);
+  const [network, setNetwork] = useState(null);
+  const [isRegionLoading, setIsRegionLoading] = useState(true);
   const [selectedElement, setSelectedElement] = useState(null);
+
+  // `public/data/midtown_east.osm` dosyasını sayfa açılışında fetch ile yükleyip ayrıştır
+  useEffect(() => {
+    const controller = new AbortController();
+    setIsRegionLoading(true);
+    loadOsmNetwork(controller.signal)
+      .then((parsed) => {
+        setNetwork(parsed);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          console.error('[MapDashboardScreen] OSM verisi yüklenemedi:', err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsRegionLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
   // --- Simülasyon (sonraki görev: S3/S3b modalları, Heatmap, S5 pinleri) ---
   // simulationStatus: 'idle' | 'running' | 'succeeded' | 'failed'
@@ -51,15 +79,20 @@ export default function MapDashboardScreen() {
   const handleLoadRegion = useCallback(async () => {
     setIsRegionLoading(true);
     try {
-      setNetwork((prev) => prev || parseOsmXml(midtownEastOsmRaw));
+      if (!network) {
+        const parsed = await loadOsmNetwork();
+        setNetwork(parsed);
+      }
       if (mapRef.current && PILOT_REGION.boundary?.length) {
         mapRef.current.fitBounds(PILOT_REGION.boundary, { padding: [36, 36] });
       }
       // TODO: AS2 hazır olduğunda networkApi.fetchNetwork({ timeWindow: selectedTimeWindow })
+    } catch (err) {
+      console.error('[MapDashboardScreen] OSM verisi yüklenemedi:', err);
     } finally {
       setIsRegionLoading(false);
     }
-  }, []);
+  }, [network]);
 
   return (
     <div className="dashboard">
