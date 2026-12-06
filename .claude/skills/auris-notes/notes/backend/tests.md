@@ -27,6 +27,12 @@ HLD R16 (Docker portability)
 - Before a task is handed over, the full suite and
   `docker compose run --rm --entrypoint ruff auris-tests check --no-cache .`
   pass.
+- Unit tests of SUMO code never start real SUMO. `run_tool()` tests replace
+  `auris.sumo.cli._tool_command` with `tests/fixtures/fake_sumo_tool.py`;
+  wrapper tests replace `auris.sumo.tools.run_tool`. Real SUMO runs only in
+  `integration` tests (for example `tests/integration/test_sumo_chain.py`
+  with `tests/fixtures/trips-10min.sample.xml`: 500 trips, 07:00–07:10,
+  seed 42).
 
 ## Decision log
 
@@ -35,3 +41,4 @@ HLD R16 (Docker portability)
 | 2026-11-29 | SCRUM-23 | Tests run in Docker via the `auris-tests` service (profile `test`, bind-mounted `backend/`, no network) | Beril |
 | 2026-11-29 | SCRUM-23 | Unit tests mirror `backend/auris/`; integration tests in `tests/integration/` with the `integration` marker | Beril |
 | 2026-11-29 | SCRUM-23 | Each acceptance criterion maps to a test or a manual check in the handoff note | Beril |
+| 2026-12-06 | SCRUM-24 | Unit tests use the fake SUMO tool; real SUMO only in integration tests | Kaan |

@@ -24,6 +24,9 @@ root (`AURIS_DATA_DIR`: `/data` in Docker, `./auris-data` locally).
   `atomic_write_text` or `atomic_write_bytes` from `auris.storage.atomic`.
   Never use `open(path, "w")`, `Path.write_text` or `json.dump` there.
   Reading files in the normal way is fine.
+- One exception: `auris.sumo.cli.run_tool()` writes SUMO tool logs
+  (`jobs/<id>/logs/<tool>.log`) live while the tool runs, so they are not
+  atomic. No other code may use this exception.
 - `DataLayout` only builds paths. It never creates folders.
   `atomic_write_*` creates missing parent folders.
 - JSON must not contain NaN or Infinity (`allow_nan=False`). Replace these
@@ -54,3 +57,4 @@ Example:
 | 2026-11-19 | SCRUM-11 | No NaN or Infinity in JSON (`allow_nan=False`) | Kaan |
 | 2026-11-19 | SCRUM-11 | All result files are stored gzip-compressed (`.gz`) | Kaan |
 | 2026-11-19 | SCRUM-11 | Removed: All result files are stored gzip-compressed (test entry, not a real decision) | Kaan |
+| 2026-12-06 | SCRUM-24 | Exception: SUMO tool logs (`jobs/<id>/logs/<tool>.log`) are written live by `run_tool()`, not with `atomic_write_*` | Kaan |

@@ -32,6 +32,44 @@ subprocess), R13 (run time), R16 (Docker portability)
 - Runs use a fixed seed (`42` unless a scenario sets another one). Two runs
   with the same inputs must give identical `edgedata-output.xml` and
   `routes.rou.xml`, apart from the header comment.
+- Every SUMO call of the running system goes through the wrappers in
+  `auris.sumo.tools` (`netconvert`, `od2trips`, `duarouter`, `sumo`), which
+  call `auris.sumo.cli.run_tool()`. Never start a SUMO tool with `subprocess`
+  directly, and never use `shell=True` or `os.system` in `backend/auris/`
+  (`tests/unit/test_no_shell_calls.py` checks this). Only the offline
+  base-network tool (`auris.cli.build_base_network`) keeps its own calls
+  (`run_netconvert`, `--version`, `sumo-gui`).
+- The tool list in `run_tool()` is closed: `netconvert`, `od2trips`,
+  `duarouter`, `sumo`. Do not add `randomTrips` (prototype only, SCRUM-7) or
+  `sumo-gui` (needs a screen).
+- A tool runs inside its work folder, which must be inside the data root and
+  outside `base_network/`. Every argument part that contains `/`, `\` or `..`
+  must point into the work folder, `base_network/` or the config folder;
+  anything else is refused before the tool starts. Write protection of
+  `base_network/` and `/config` comes from the read-only Docker mounts, not
+  from the adaptor. Config file contents are not checked, so only our code
+  writes config files, never user input.
+- Wrappers add the tool's default config file from `config/sumo/` with `-c`;
+  `config=None` turns it off. A missing or empty config file raises
+  `SumoConfigError` before the tool starts. `duarouter.duarcfg` and
+  `od2trips.od2tcfg` stay empty until the demand task fills them; pass
+  `config=None` until then. `netconvert` has no default config file:
+  `netconvert.netccfg` writes into `base_network/` and is only for
+  `build_base_network`. `sumo` always gets the job's rendered `sumo.sumocfg`.
+- Time limits: `duarouter` and `sumo` use `SIMULATION_TIMEOUT_SECONDS`
+  (default 180 s); `netconvert` and `od2trips` use 60 s (constants in
+  `auris/sumo/tools.py`). One job (duarouter + sumo) must finish within
+  `SIMULATION_TIMEOUT_SECONDS` (HLD TH4): the worker passes the remaining time
+  as `timeout=`. The default 180 is written in `.env.example`,
+  `docker-compose.yml` and `auris/core/config.py`; change all three in the
+  same commit.
+- At the time limit the tool gets SIGTERM, then SIGKILL after 5 s. Files in
+  the work folder that it created or changed are deleted; `logs/` is kept.
+  A non-zero exit code raises `SubprocessFailed` and is never retried. Both
+  errors are `SumoToolError`.
+- Tool output (stdout and stderr together) goes to
+  `jobs/<id>/logs/<tool>.log`; each run is appended with a header line. The
+  `sumo.sumocfg` template has no `<log>` entry; do not add it back.
 
 ## Decision log
 
@@ -44,3 +82,10 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-11-29 | SCRUM-7 | R13 measurements run with `--cpus 4 --memory 8g` (C6) | Beril |
 | 2026-11-29 | SCRUM-7 | Fixed seed 42; identical inputs give identical outputs (B5) | Beril |
 | 2026-11-30 | SCRUM-15 | Removed the old apt path `SUMO_HOME: /usr/share/sumo` from compose; SUMO paths come only from the image | Kaan |
+| 2026-12-06 | SCRUM-24 | All SUMO calls of the running system go through `auris.sumo.tools` / `run_tool()`; `build_base_network` stays outside | Kaan |
+| 2026-12-06 | SCRUM-24 | Closed tool list: netconvert, od2trips, duarouter, sumo (no randomTrips, no sumo-gui) | Kaan |
+| 2026-12-06 | SCRUM-24 | Argument paths must stay in the work folder, `base_network/` or the config folder; write protection comes from Docker | Kaan |
+| 2026-12-06 | SCRUM-24 | Wrappers use default config files, `config=None` turns them off, empty config is refused; netconvert has no default | Kaan |
+| 2026-12-06 | SCRUM-24 | Time limits: duarouter/sumo `SIMULATION_TIMEOUT_SECONDS`, netconvert/od2trips 60 s; the job total stays within the limit | Kaan |
+| 2026-12-06 | SCRUM-24 | On timeout: SIGTERM, SIGKILL after 5 s, new and changed files deleted, logs kept; failures are not retried | Kaan |
+| 2026-12-06 | SCRUM-24 | Tool logs in `jobs/<id>/logs/<tool>.log`; `<log>` removed from the sumocfg template | Kaan |
