@@ -17,7 +17,7 @@ For example, API code that writes job files must follow the storage note.
 
 | Code path | Note |
 |---|---|
-| `backend/auris/storage/` and any file under the data root | `notes/backend/storage.md` |
+| `backend/auris/storage/`, `backend/auris/cli/bootstrap_network.py`, and any file under the data root | `notes/backend/storage.md` |
 | `backend/auris/core/` | `notes/backend/core.md` |
 | `backend/auris/network/`, `backend/auris/cli/build_base_network.py`, `config/sumo/netconvert.netccfg`, `config/sumo/osm-speeds.typ.xml`, `config/pilot_region.yaml`, `auris-data/base_network/` | `notes/backend/network.md` |
 | `backend/Dockerfile.*`, `backend/requirements/`, `backend/auris/sumo/`, `config/sumo/`, `scripts/manual_sumo_run.sh` | `notes/backend/sumo.md` |
@@ -27,6 +27,17 @@ For example, API code that writes job files must follow the storage note.
 | `frontend/src/styles/` | `notes/frontend/styles.md` |
 
 If no note exists for a path, no rules have been recorded for it yet.
+
+## Notes and docs
+
+Coding rules live in `notes/`. Files in `docs/` describe how things work and
+what the system offers (data formats, manual commands, the API contract).
+When a doc and a note disagree, ask the user which one is right.
+
+| Need | Read |
+|---|---|
+| Data folder layout, manual SUMO run, `edgedata-output.xml` format, measured run times | `docs/data-layout.md` |
+| REST endpoints, request and response examples, error codes (SCRUM-29) | `docs/api/openapi.md` |
 
 ## When a task leads to a decision
 
@@ -42,3 +53,31 @@ Each note has two sections:
   Rows are never deleted. A removed rule gets a new row that starts with "Removed:".
   Rows are never edited or deleted, even if they are not committed yet. To fix a
   row, add a new row that starts with "Correction:".
+  When decisions are moved into a note from another file, add them with their
+  original date and author, then add one row that starts with "Moved:" and
+  says where they came from. Its "Who" is the person who moved them.
+
+## Note size
+
+A note is read in full before every task in its area, so it should stay
+short and on one topic. Do not force a split: a split must follow real topics.
+Only the "Rules" section counts, not the decision log.
+
+- **Soft limit:** more than 18 rules or more than 75 lines. Check if the note
+  splits cleanly:
+  1. each part is a real sub-topic with a clear name that says what it covers
+     (for example `sumo-install.md`, `sumo-runs.md`); never numbered parts
+     such as `install-1.md` and `install-2.md`,
+  2. each part has its own code paths in the table above,
+  3. no rule has to be copied into two parts,
+  4. each part keeps at least 3 rules.
+  If it splits cleanly, tell the user in 2–3 lines which topics the parts
+  would be. Do not draft the split. If it does not split cleanly, say nothing
+  and wait for the hard limit.
+- **Hard limit:** more than 30 rules or more than 120 lines. Recommend a split
+  and suggest running `/note`, which drafts it. The parts must still be real
+  sub-topics (rule 1 above).
+- How to split: move rules and their log rows word for word to the new notes.
+  Log rows keep their original date and author. Each new note gets one
+  "Moved:" row that names the old note. Delete the old note when all its rules
+  have moved, and update the code-path table. Never split without approval.

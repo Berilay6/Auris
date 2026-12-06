@@ -27,6 +27,11 @@ root (`AURIS_DATA_DIR`: `/data` in Docker, `./auris-data` locally).
 - One exception: `auris.sumo.cli.run_tool()` writes SUMO tool logs
   (`jobs/<id>/logs/<tool>.log`) live while the tool runs, so they are not
   atomic. No other code may use this exception.
+- Second exception: `auris.cli.bootstrap_network` (SCRUM-5) writes the OSM
+  meta file with `Path.write_text`. It is an offline tool that is run by hand
+  once and is not part of the running system, so the change is not needed now.
+  Do not copy this pattern into new code. If this tool is changed for another
+  reason, switch it to `atomic_write_json`.
 - `DataLayout` only builds paths. It never creates folders.
   `atomic_write_*` creates missing parent folders.
 - JSON must not contain NaN or Infinity (`allow_nan=False`). Replace these
@@ -58,3 +63,4 @@ Example:
 | 2026-11-19 | SCRUM-11 | All result files are stored gzip-compressed (`.gz`) | Kaan |
 | 2026-11-19 | SCRUM-11 | Removed: All result files are stored gzip-compressed (test entry, not a real decision) | Kaan |
 | 2026-12-06 | SCRUM-24 | Exception: SUMO tool logs (`jobs/<id>/logs/<tool>.log`) are written live by `run_tool()`, not with `atomic_write_*` | Kaan |
+| 2026-12-06 | SCRUM-5 | Exception: `bootstrap_network` keeps `write_text` for its meta file (offline tool, not used by the running system) | Kaan |

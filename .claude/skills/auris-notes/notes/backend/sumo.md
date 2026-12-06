@@ -70,6 +70,19 @@ subprocess), R13 (run time), R16 (Docker portability)
 - Tool output (stdout and stderr together) goes to
   `jobs/<id>/logs/<tool>.log`; each run is appended with a header line. The
   `sumo.sumocfg` template has no `<log>` entry; do not add it back.
+- The simulation window is 07:00–09:00, written as seconds since midnight
+  (`begin=25200`, `end=32400`, R7 peak). `edgedata.add.xml` has no own
+  begin/end and follows the window in `sumo.sumocfg`.
+- Edge data is written every 300 s (`period="300"` in `edgedata.add.xml`):
+  24 intervals per run. The edgedata parser and the S1 time series rely on this.
+- `time-to-teleport` stays at 300 s (SUMO default). The teleport count in
+  `statistics.xml` is a quality signal for a run; never turn teleports off.
+- There is no warm-up yet: the network is empty at 07:00. When the real
+  demand model (R2) is added, start the simulation 15 min earlier (06:45) and
+  keep measuring from 07:00.
+- `scripts/manual_sumo_run.sh` is the SCRUM-7 prototype (random demand). Keep
+  it until the worker runner (`backend/auris/simulation/runner.py`) runs a full
+  job, then delete it and update `docs/data-layout.md` §3.
 
 ## Decision log
 
@@ -89,3 +102,9 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-12-06 | SCRUM-24 | Time limits: duarouter/sumo `SIMULATION_TIMEOUT_SECONDS`, netconvert/od2trips 60 s; the job total stays within the limit | Kaan |
 | 2026-12-06 | SCRUM-24 | On timeout: SIGTERM, SIGKILL after 5 s, new and changed files deleted, logs kept; failures are not retried | Kaan |
 | 2026-12-06 | SCRUM-24 | Tool logs in `jobs/<id>/logs/<tool>.log`; `<log>` removed from the sumocfg template | Kaan |
+| 2026-11-29 | SCRUM-7 | Simulation window 07:00–09:00 = 25200–32400 s (B2) | Beril |
+| 2026-11-29 | SCRUM-7 | Edge data period 300 s, 24 intervals (B4) | Beril |
+| 2026-11-29 | SCRUM-7 | `time-to-teleport=300`; teleports are counted, not disabled (B8) | Beril |
+| 2026-11-29 | SCRUM-7 | 15 min warm-up added together with R2, not before (C5) | Beril |
+| 2026-11-29 | SCRUM-7 | `manual_sumo_run.sh` stays until `simulation/runner.py` exists (C2) | Beril |
+| 2026-12-06 | SCRUM-7 | Moved: the five rows above (B2, B4, B8, C2, C5) came from `docs/open-decisions-scrum-7.md`, which was then deleted | Kaan |

@@ -47,6 +47,14 @@ the note format are in `.claude/skills/auris-notes/SKILL.md`. Read that file fir
 Tell the user which files changed. Do not commit. The note is committed
 together with the code of the task.
 
+Check the size of every note you changed (see "Note size" in
+`auris-notes/SKILL.md`):
+- over the soft limit and it splits cleanly: add a short suggestion (2–3
+  lines) with the topics. Do not draft the split.
+- over the hard limit: recommend the split and show it as a proposal: the new
+  file names, their code paths, and which rules and log rows go to each file.
+  Write it only after approval.
+
 Offer a short Turkish message the user can paste into the team WhatsApp group.
 Do not save that message in the repo.
 
