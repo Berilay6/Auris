@@ -3,6 +3,8 @@ import { MapContainer, Polygon, ZoomControl, useMap, useMapEvents } from 'react-
 import { OFFLINE_ATTRIBUTION, PILOT_BOUNDARY_STYLE, PILOT_REGION } from '../../constants/mapConfig.js';
 import OsmNetworkLayer from './OsmNetworkLayer.jsx';
 import PilotBoundaryLayer from './PilotBoundaryLayer.jsx';
+import SumoNetworkLayer from './SumoNetworkLayer.jsx';
+import EdgeInfoBox from './EdgeInfoBox.jsx';
 
 function OfflineAttributionAndClickClear({ onElementSelect }) {
   const map = useMap();
@@ -78,11 +80,16 @@ export default function NetworkMap({
         {showBoundary && <PilotBoundaryLayer boundary={boundary} />}
 
         {/* 2. midtown_east.osm yol ağı, tek yön okları, sokak isimleri ve trafik ışıkları */}
+        {/*    (SCRUM-21: altlık; seçim artık SUMO katmanından yapılır) */}
         <OsmNetworkLayer
           network={network}
           selectedElement={selectedElement}
           onElementSelect={onElementSelect}
+          interactive={false}
         />
+
+        {/* 2b. SUMO edge katmanı (network.geojson) – vurgulama ve edge seçimi */}
+        <SumoNetworkLayer selectedElement={selectedElement} onElementSelect={onElementSelect} />
 
         {/* 3. Pilot bölge kesikli dış çerçevesi (yolların üstünde net görünmesi için) */}
         {showBoundary && boundary?.length > 0 && (
@@ -94,6 +101,7 @@ export default function NetworkMap({
       </MapContainer>
 
       {overlayLabel && <div className="map-overlay-label">{overlayLabel}</div>}
+      <EdgeInfoBox edge={selectedElement} onClose={() => onElementSelect?.(null)} />
     </div>
   );
 }
