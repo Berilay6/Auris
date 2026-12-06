@@ -39,7 +39,6 @@
     <report>
         <no-step-log value="true"/>
         <duration-log.statistics value="true"/>
-        <log value="sumo.log"/>
     </report>
 
     <random_number>

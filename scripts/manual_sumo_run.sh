@@ -77,7 +77,7 @@ EOF
 
 # 3) Headless simulation
 t2=$(now)
-sumo -c sumo.sumocfg
+sumo -c sumo.sumocfg > sumo.log 2>&1
 t3=$(now)
 
 TRIPS=$(grep -c '<vehicle ' routes.rou.xml || true)

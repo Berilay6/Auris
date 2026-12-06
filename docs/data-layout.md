@@ -191,3 +191,51 @@ only ~4 GB, so the memory limit was not reached; sumo used one core.
 - Traffic lights are guessed by netconvert with default timings, not NYC
   signal plans.
 - No warm-up: the network is empty at 07:00, so the first interval is lighter.
+
+## 4. SUMO tools in code (SCRUM-24)
+
+Code never starts a SUMO tool directly. It calls the wrappers in
+`auris.sumo.tools` (`netconvert`, `od2trips`, `duarouter`, `sumo`), which call
+`auris.sumo.cli.run_tool()`. `run_tool()`:
+
+- runs only these four tools, with an argument list and no shell;
+- refuses argument paths outside the work folder, `base_network/` and the
+  config folder (`AURIS_CONFIG_DIR`); write protection of `base_network/` and
+  `/config` comes from the read-only Docker mounts;
+- stops a tool after its time limit: SIGTERM, then SIGKILL after 5 s.
+
+The wrappers add the tool's default config file from `config/sumo/` with `-c`
+(`od2trips.od2tcfg`, `duarouter.duarcfg`); `config=None` turns this off. A
+missing or empty config file is refused before the tool starts. `netconvert`
+has no default config file: `config/sumo/netconvert.netccfg` is only for the
+base network. `sumo` always needs the job's rendered `sumo.sumocfg`.
+
+### 4.1 Logs in `jobs/<uuid>/logs/`
+
+| File | Content |
+|---|---|
+| `logs/<tool>.log` | stdout and stderr of the tool, written live while it runs |
+
+- Each run starts with a header line (`=== <tool> started <time> job=<id> ===`)
+  and the arguments, and ends with a result line. A second run of the same tool
+  is added to the end of the same file.
+- The rendered `sumo.sumocfg` no longer has a `<log>` entry, so jobs have no
+  `sumo.log` in the job folder root. The manual script
+  (`scripts/manual_sumo_run.sh`) still writes `sumo.log` itself.
+
+### 4.2 Time limits
+
+| Tool | Default limit |
+|---|---|
+| `duarouter`, `sumo` | `SIMULATION_TIMEOUT_SECONDS` (`.env`, default 180 s) |
+| `netconvert`, `od2trips` | 60 s (`auris/sumo/tools.py`) |
+
+The job as a whole (duarouter + sumo) must stay within
+`SIMULATION_TIMEOUT_SECONDS` (HLD TH4). The worker does this by passing the
+remaining time as `timeout=`.
+
+### 4.3 When a tool is stopped
+
+After a timeout, files in the work folder that the tool created or changed
+are deleted, so no half-written output is left. `logs/` is kept, so the
+reason can still be read.
