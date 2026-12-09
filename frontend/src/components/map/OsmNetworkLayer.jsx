@@ -62,6 +62,7 @@ export default function OsmNetworkLayer({
   network,
   selectedElement,
   onElementSelect,
+  interactive = true,
 }) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom() || 16);
@@ -133,6 +134,7 @@ export default function OsmNetworkLayer({
           <Polyline
             key={`inner-${way.id}`}
             positions={way.coords}
+            interactive={interactive}
             pathOptions={{
               color: isSelected ? '#60a5fa' : style.inner,
               weight: innerW,
@@ -147,6 +149,7 @@ export default function OsmNetworkLayer({
               },
             }}
           >
+            {interactive && (
             <Tooltip sticky direction="top" offset={[0, -6]} className="osm-road-tooltip">
               <strong>{way.name || `Yol #${way.id}`}</strong>
               <div>
@@ -155,6 +158,7 @@ export default function OsmNetworkLayer({
                 {way.maxspeed ? ` · ${way.maxspeed}` : ''}
               </div>
             </Tooltip>
+            )}
           </Polyline>
         );
       })}
