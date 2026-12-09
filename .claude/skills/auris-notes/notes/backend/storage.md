@@ -44,13 +44,18 @@ root (`AURIS_DATA_DIR`: `/data` in Docker, `./auris-data` locally).
 - Do not add database or ORM dependencies.
 - Run the tests from `backend/`: `python -m pytest tests/unit/storage`.
   On Windows, 2 skipped tests are expected (symlinks, POSIX file modes).
+- Scenario, job and result files hold domain models (`notes/backend/domain.md`):
+  `scenarios/<id>/scenario.json`, `jobs/<id>/job.json`,
+  `results/<jobId>/metrics.json`. Take the names from `SCENARIO_FILE`,
+  `JOB_FILE`, `METRICS_FILE` in `auris.domain`. Write `model.to_json_dict()`
+  and read with `Model.model_validate(...)`.
 
 Example:
 
     layout = DataLayout.from_env()
-    path = layout.job_dir(job_id) / "status.json"
-    atomic_write_json(path, {"status": "running"})
-    status = json.loads(path.read_text(encoding="utf-8"))
+    path = layout.job_dir(job.job_id) / JOB_FILE
+    atomic_write_json(path, transition(job, JobStatus.RUNNING).to_json_dict())
+    job = SimulationJob.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 ## Decision log
 
@@ -64,3 +69,5 @@ Example:
 | 2026-11-19 | SCRUM-11 | Removed: All result files are stored gzip-compressed (test entry, not a real decision) | Kaan |
 | 2026-12-06 | SCRUM-24 | Exception: SUMO tool logs (`jobs/<id>/logs/<tool>.log`) are written live by `run_tool()`, not with `atomic_write_*` | Kaan |
 | 2026-12-06 | SCRUM-5 | Exception: `bootstrap_network` keeps `write_text` for its meta file (offline tool, not used by the running system) | Kaan |
+| 2026-12-09 | SCRUM-25 | Scenario, job and result files are `scenario.json`, `job.json`, `metrics.json`, holding domain models; names from `auris.domain` constants | Beril |
+| 2026-12-09 | SCRUM-25 | Correction: the example used `jobs/<id>/status.json` with `"running"`; the job file is `job.json` and statuses are upper case (`RUNNING`) | Beril |

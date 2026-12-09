@@ -19,6 +19,7 @@ For example, API code that writes job files must follow the storage note.
 |---|---|
 | `backend/auris/storage/`, `backend/auris/cli/bootstrap_network.py`, and any file under the data root | `notes/backend/storage.md` |
 | `backend/auris/core/` | `notes/backend/core.md` |
+| `backend/auris/domain/`, `config/interventions.yaml`, and any code that reads or writes `scenario.json`, `job.json` or `metrics.json` | `notes/backend/domain.md` |
 | `backend/auris/network/`, `backend/auris/cli/build_base_network.py`, `config/sumo/netconvert.netccfg`, `config/sumo/osm-speeds.typ.xml`, `config/pilot_region.yaml`, `auris-data/base_network/` | `notes/backend/network.md` |
 | `backend/Dockerfile.*`, `backend/requirements/`, `backend/auris/sumo/`, `config/sumo/`, `scripts/manual_sumo_run.sh` | `notes/backend/sumo.md` |
 | `backend/tests/`, `backend/pyproject.toml` (pytest settings), the `auris-tests` service in `docker-compose.yml` | `notes/backend/tests.md` |

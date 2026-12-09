@@ -12,6 +12,10 @@ subprocess), R13 (run time), R16 (Docker portability)
   `requirements/base.txt` and `bootstrap.txt`. Never install SUMO from apt
   (Debian ships 1.15). Change the version in all places at once and then
   regenerate `base.net.xml`.
+- `requirements/base.txt` goes into both images (api and worker). After a
+  change, rebuild both: `docker compose build auris-backend auris-worker`.
+  `PyYAML==6.0.3` is in `base.txt` (config files are read at run time) with
+  the same pin as `bootstrap.txt`.
 - The `base` stage of `Dockerfile.api` and `Dockerfile.worker` must be
   identical. Change both in the same commit and check with a diff.
 - Set `SUMO_HOME`, `PROJ_LIB` and `PROJ_DATA` in the base stage to the pip
@@ -108,3 +112,4 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-11-29 | SCRUM-7 | 15 min warm-up added together with R2, not before (C5) | Beril |
 | 2026-11-29 | SCRUM-7 | `manual_sumo_run.sh` stays until `simulation/runner.py` exists (C2) | Beril |
 | 2026-12-06 | SCRUM-7 | Moved: the five rows above (B2, B4, B8, C2, C5) came from `docs/open-decisions-scrum-7.md`, which was then deleted | Kaan |
+| 2026-12-09 | SCRUM-25 | `PyYAML==6.0.3` added to `base.txt`; a `base.txt` change rebuilds both the api and worker images | Beril |
