@@ -1,3 +1,5 @@
 pydantic>=2.5,<3
 pydantic-settings>=2.2,<3
 sumolib==1.28.0
+# Reads config/*.yaml at run time (interventions.yaml) Same pin as bootstrap.txt.
+PyYAML==6.0.3

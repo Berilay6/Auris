@@ -1,0 +1,30 @@
+# Allowed values for intervention parameters (HLD §3.5.3, R17).
+# Read by auris.domain.intervention.get_limits(). Units: km/h for speeds.
+# These limits only refuse nonsense input. Checks that need the network
+# (does the target exist, is it an edge or a node, does a closure isolate a
+# node) belong to the validation gate (HLD MK3).
+
+# Lane count of a road after LANE_CLOSURE_OR_ADDITION and of a new BYPASS_ADDITION road.
+# The widest road of the pilot network has 5 lanes.
+# LANE_CLOSURE_OR_ADDITION also accepts 0, which closes the whole road.
+lane_count:
+  min: 1
+  max: 6
+
+# Speed limit set by ROAD_TYPE_AND_SPEED_CHANGE and of a new BYPASS_ADDITION road.
+# Every road of the pilot network is 40 km/h today.
+speed_limit_kmh:
+  min: 10
+  max: 120
+
+# Junction types that JUNCTION_CONVERSION may produce. DEAD_END is never allowed.
+junction_types:
+  - TRAFFIC_LIGHT
+  - PRIORITY
+  - ROUNDABOUT
+
+# Road types that ROAD_TYPE_AND_SPEED_CHANGE may set (SUMO type ids of base.net.xml).
+road_types:
+  - highway.primary
+  - highway.secondary
+  - highway.residential
