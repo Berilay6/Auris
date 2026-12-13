@@ -152,11 +152,19 @@ statistics.
 - **Empty edges** (no vehicle in the interval) have `sampledSeconds="0.00"`
   and **no** `speed`, `density`, `timeLoss`, `traveltime` attributes. The
   parser must treat a missing attribute as "no data" (`None`), never as 0.
+- **Jammed edges** can have vehicles, `speed` and `density` but **no**
+  `traveltime` (55 of 2424 rows in the full sample, for example
+  `-710571390#0`). Every value is optional on its own.
 - Units: `speed` m/s; `speedRelative` = speed / speed limit; `density`
   vehicles/km; `laneDensity` vehicles/km/lane; `occupancy` %; `traveltime`
   s (mean); `waitingTime`, `timeLoss` s (summed over vehicles);
   `sampledSeconds` vehicle-seconds; `flow` vehicles/hour; `entered`, `left`
   vehicle counts.
+- Read this file with `auris.analysis.parsers.edgedata_parser.parse_edgedata()`.
+  It returns the values per edge in interval order, converts `speed` to km/h,
+  keeps internal (`:`) edges apart and raises `OutputParseError` for a missing,
+  truncated or malformed file. A copy cut in the middle is in
+  `backend/tests/fixtures/edgedata-output.truncated.sample.xml`.
 - The header comment holds the run time, so two identical runs differ only in
   that comment. Compare files without it.
 

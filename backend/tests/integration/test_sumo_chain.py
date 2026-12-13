@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from auris.analysis.parsers.edgedata_parser import EDGEDATA_OUTPUT_FILE, parse_edgedata
 from auris.storage.atomic import atomic_write_bytes, atomic_write_text
 from auris.storage.layout import DataLayout
 from auris.sumo import tools
@@ -86,6 +87,27 @@ def test_scrum7_chain_runs_through_adaptor(auris_data_dir: Path) -> None:
     sumo_log = (job_dir / "logs" / "sumo.log").read_text(encoding="utf-8")
     assert "Inserted" in sumo_log  # vehicle statistics from duration-log.statistics
     assert not (job_dir / "sumo.log").exists()  # the template has no <log> entry any more
+
+
+# The edgedata parser reads the real SUMO output of the chain.
+def test_chain_output_is_parsed(auris_data_dir: Path) -> None:
+    layout = DataLayout(auris_data_dir)
+    job_dir = _prepare_job(layout)
+    _run_chain(layout, job_dir)
+
+    result = parse_edgedata(job_dir / EDGEDATA_OUTPUT_FILE)
+
+    assert [(i.begin_s, i.end_s) for i in result.intervals] == [(25200.0, 25500.0), (25500.0, 25800.0)]
+    # excludeEmpty="false": every normal edge of the network is written in every interval.
+    net_edges = {
+        e.get("id")
+        for e in ET.parse(BASE_NET).getroot().iter("edge")
+        if e.get("function") != "internal"
+    }
+    assert set(result.edges) == net_edges
+    assert all(len(rows) == 2 for rows in result.edges.values())
+    assert result.internal_edges == {}  # withInternal="false"
+    assert any(row.entered for rows in result.edges.values() for row in rows)
 
 
 # Two runs with the same inputs and seed give the same routes and edge data.

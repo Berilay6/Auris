@@ -78,7 +78,9 @@ subprocess), R13 (run time), R16 (Docker portability)
   (`begin=25200`, `end=32400`, R7 peak). `edgedata.add.xml` has no own
   begin/end and follows the window in `sumo.sumocfg`.
 - Edge data is written every 300 s (`period="300"` in `edgedata.add.xml`):
-  24 intervals per run. The edgedata parser and the S1 time series rely on this.
+  24 intervals for the default 07:00–09:00 window. Code reads the intervals
+  from the output file and never hard-codes 24 or 300 (the window is
+  selectable, R7; see `analysis.md`).
 - `time-to-teleport` stays at 300 s (SUMO default). The teleport count in
   `statistics.xml` is a quality signal for a run; never turn teleports off.
 - There is no warm-up yet: the network is empty at 07:00. When the real
@@ -113,3 +115,4 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-11-29 | SCRUM-7 | `manual_sumo_run.sh` stays until `simulation/runner.py` exists (C2) | Beril |
 | 2026-12-06 | SCRUM-7 | Moved: the five rows above (B2, B4, B8, C2, C5) came from `docs/open-decisions-scrum-7.md`, which was then deleted | Kaan |
 | 2026-12-09 | SCRUM-25 | `PyYAML==6.0.3` added to `base.txt`; a `base.txt` change rebuilds both the api and worker images | Beril |
+| 2026-12-13 | SCRUM-35 | Correction: B4 (period 300 s, 24 intervals) stays, but no code relies on 24 intervals; the parser reads them from the file (R7 window is selectable) | Beril |
