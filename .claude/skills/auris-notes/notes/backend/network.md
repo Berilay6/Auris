@@ -51,6 +51,13 @@ input, so anyone can check that the network is the agreed one.
 - After any change to the network inputs, regenerate the network, check the
   netconvert warnings in the meta file and open it in `sumo-gui`
   (`--gui`). Write the new edge count and sha256 in the Jira task.
+- Convert `base.net.xml` to WGS84 GeoJSON only with
+  `auris.network.geojson_exporter.net_to_network_layers()` (`{edges, nodes}` in
+  one `sumolib` read; `net_to_geojson()` returns `edges` only). Edge properties
+  carry both S1 keys (`edgeId`, `lanes`, `speed`, `speedKmh`) and domain keys
+  (`laneCount`, `speedLimit` in km/h); node properties carry `nodeId`,
+  `junctionType` (`TRAFFIC_LIGHT`, `PRIORITY`, `ROUNDABOUT`, `DEAD_END`),
+  `incomingEdges` and `outgoingEdges` (internal `:` junctions excluded).
 
 ## Decision log
 
@@ -65,3 +72,4 @@ input, so anyone can check that the network is the agreed one.
 | 2026-11-29 | SCRUM-6 | Boundary junctions that are not strongly connected are accepted; handled in demand generation (A6) | Beril |
 | 2026-12-14 | SCRUM-30 | Unified OSM download, netconvert and manifest write in `auris.network.bootstrap` (`cli.bootstrap_network`); `--force` required to overwrite | Yankı |
 | 2026-12-14 | SCRUM-30 | Added `base_network/manifest.json` (HLD §3.4.4) as canonical checksum and audit record alongside legacy `*.meta.json` | Yankı |
+| 2026-12-14 | SCRUM-31 | `geojson_exporter.net_to_network_layers()` exports both `edges` (101) and `nodes` (57, `JunctionType` values) in one `sumolib` pass | Yankı |

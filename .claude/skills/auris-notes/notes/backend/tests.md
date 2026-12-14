@@ -14,7 +14,10 @@ HLD R16 (Docker portability)
 - Never copy tests into an image. `auris-tests` bind-mounts `backend/`; the
   production images contain only `auris/`.
 - Every new or changed module under `backend/auris/` gets unit tests in
-  `backend/tests/unit/<module>/test_<file>.py`, mirroring the code tree.
+  `backend/tests/unit/<module>/test_<file>.py`, mirroring the code tree. Give
+  every `test_*.py` file a unique basename across `backend/tests/` (for example
+  `test_network_routes.py` next to `domain/test_network.py`), because test
+  folders have no `__init__.py` and pytest refuses duplicate module names.
 - A test that joins two parts (API ↔ storage, worker ↔ SUMO, parser ↔ real
   SUMO output) goes in `backend/tests/integration/` and is marked
   `@pytest.mark.integration`. Unit-only run: `-m "not integration"`.
@@ -42,3 +45,4 @@ HLD R16 (Docker portability)
 | 2026-11-29 | SCRUM-23 | Unit tests mirror `backend/auris/`; integration tests in `tests/integration/` with the `integration` marker | Beril |
 | 2026-11-29 | SCRUM-23 | Each acceptance criterion maps to a test or a manual check in the handoff note | Beril |
 | 2026-12-06 | SCRUM-24 | Unit tests use the fake SUMO tool; real SUMO only in integration tests | Kaan |
+| 2026-12-14 | SCRUM-31 | `test_*.py` files must have unique basenames across `backend/tests/` (no `__init__.py` in test sub-folders) | Yankı |

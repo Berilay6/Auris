@@ -1,13 +1,19 @@
-"""Unit tests for SUMO `.net.xml` -> WGS84 GeoJSON export (SCRUM-19)."""
+"""Unit tests for SUMO `.net.xml` -> WGS84 GeoJSON export (SCRUM-19, SCRUM-31)."""
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
-from auris.network.geojson_exporter import export_network_geojson, net_to_geojson
+from auris.domain.network import JunctionType
+from auris.network.geojson_exporter import (
+    export_network_geojson,
+    net_to_geojson,
+    net_to_network_layers,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 BASE_NET_XML = REPO_ROOT / "auris-data" / "base_network" / "base.net.xml"
@@ -18,9 +24,14 @@ MIN_LAT, MAX_LAT = 40.75, 40.77
 
 
 @pytest.fixture(scope="module")
-def pilot_geojson() -> dict:
+def pilot_layers() -> dict:
     assert BASE_NET_XML.is_file(), f"Missing base network fixture: {BASE_NET_XML}"
-    return net_to_geojson(BASE_NET_XML)
+    return net_to_network_layers(BASE_NET_XML)
+
+
+@pytest.fixture(scope="module")
+def pilot_geojson(pilot_layers: dict) -> dict:
+    return pilot_layers["edges"]
 
 
 def test_feature_collection_structure(pilot_geojson: dict) -> None:
@@ -37,7 +48,10 @@ def test_required_properties_and_types(pilot_geojson: dict) -> None:
 
         assert isinstance(props["edgeId"], str) and props["edgeId"]
         assert isinstance(props["lanes"], int) and props["lanes"] >= 1
+        assert props["laneCount"] == props["lanes"]
         assert isinstance(props["speed"], float) and 0 < props["speed"] < 20.0
+        assert props["speedLimit"] == props["speedKmh"]
+        assert props["speedLimit"] > 0
 
 
 def test_internal_edges_are_excluded(pilot_geojson: dict) -> None:
@@ -55,6 +69,37 @@ def test_linestring_wgs84_coordinates_in_pilot_region(pilot_geojson: dict) -> No
         for lon, lat in coords:
             assert MIN_LON <= lon <= MAX_LON, f"Longitude out of Midtown East bounds: {lon}"
             assert MIN_LAT <= lat <= MAX_LAT, f"Latitude out of Midtown East bounds: {lat}"
+
+
+def test_nodes_layer_structure_and_junction_types(pilot_layers: dict) -> None:
+    nodes_fc = pilot_layers["nodes"]
+    assert nodes_fc["type"] == "FeatureCollection"
+    features = nodes_fc["features"]
+    assert len(features) == 57  # 41 traffic_light + 13 priority + 3 dead_end
+
+    valid_types = {jt.value for jt in JunctionType}
+    counts: Counter[str] = Counter()
+
+    for feat in features:
+        assert feat["type"] == "Feature"
+        geom = feat["geometry"]
+        assert geom["type"] == "Point"
+        lon, lat = geom["coordinates"]
+        assert MIN_LON <= lon <= MAX_LON
+        assert MIN_LAT <= lat <= MAX_LAT
+
+        props = feat["properties"]
+        node_id = props["nodeId"]
+        assert isinstance(node_id, str) and node_id and not node_id.startswith(":")
+        assert feat["id"] == node_id
+        assert props["junctionType"] in valid_types
+        assert isinstance(props["incomingEdges"], list)
+        assert isinstance(props["outgoingEdges"], list)
+        counts[props["junctionType"]] += 1
+
+    assert counts[JunctionType.TRAFFIC_LIGHT.value] == 41
+    assert counts[JunctionType.PRIORITY.value] == 13
+    assert counts[JunctionType.DEAD_END.value] == 3
 
 
 def test_export_writes_deterministic_json(tmp_path: Path) -> None:
@@ -76,3 +121,5 @@ def test_export_writes_deterministic_json(tmp_path: Path) -> None:
 def test_missing_input_raises_file_not_found(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         net_to_geojson(tmp_path / "does_not_exist.net.xml")
+    with pytest.raises(FileNotFoundError):
+        net_to_network_layers(tmp_path / "does_not_exist.net.xml")
