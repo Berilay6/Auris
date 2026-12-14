@@ -85,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
 
     topo = meta["topology"]
     log.info("Wrote: %s (%d bytes, sha256=%s)", out_path, meta["size_bytes"], meta["sha256"])
+    log.info("Wrote manifest: %s", out_path.parent / "manifest.json")
     log.info(
         "Topology: %d edges (%d lanes, %.3f km), %d junctions (%d traffic lights, %d priority, %d dead-ends)",
         topo["total_edges"],

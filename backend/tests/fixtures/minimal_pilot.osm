@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm attribution="https://www.openstreetmap.org/copyright" copyright="OpenStreetMap and contributors" generator="OSMnx 2.1.1" license="https://opendatacommons.org/licenses/odbl/1-0/" version="0.6">
+  <bounds maxlat="40.7610000" maxlon="-73.9685000" minlat="40.7585000" minlon="-73.9715000" />
+  <node changeset="1" id="1001" lat="40.7590000" lon="-73.9705000" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true" />
+  <node changeset="1" id="1002" lat="40.7597000" lon="-73.9700000" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node changeset="1" id="1003" lat="40.7604000" lon="-73.9695000" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true" />
+  <node changeset="1" id="1004" lat="40.7593500" lon="-73.9692000" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true" />
+  <way changeset="1" id="2001" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true">
+    <nd ref="1001" />
+    <nd ref="1002" />
+    <nd ref="1003" />
+    <tag k="highway" v="primary" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Lexington Avenue" />
+    <tag k="oneway" v="yes" />
+  </way>
+  <way changeset="1" id="2002" timestamp="2026-10-01T00:00:00Z" uid="1" user="OSMnx" version="1" visible="true">
+    <nd ref="1002" />
+    <nd ref="1004" />
+    <tag k="highway" v="secondary" />
+    <tag k="lanes" v="2" />
+    <tag k="maxspeed" v="25 mph" />
+    <tag k="name" v="East 55th Street" />
+    <tag k="oneway" v="yes" />
+  </way>
+</osm>

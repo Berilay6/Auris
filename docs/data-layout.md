@@ -12,7 +12,7 @@ database. Code gets every path from `auris.storage.layout.DataLayout`.
 
 | Folder | Written by | Content |
 |---|---|---|
-| `base_network/` | bootstrap commands only (read-only for the worker) | `midtown_east.osm`, `base.net.xml` and their `.meta.json` files |
+| `base_network/` | bootstrap commands only (read-only for the worker) | `midtown_east.osm`, `base.net.xml`, `manifest.json` and `*.meta.json` |
 | `demand/` | demand preparation (AS4) | OD matrix, trips, routes for the baseline |
 | `scenarios/<id>/` | backend | `scenario.json`, `modified.net.xml` |
 | `jobs/<id>/` | worker | one simulation run: inputs, logs, raw SUMO output |
@@ -21,16 +21,17 @@ database. Code gets every path from `auris.storage.layout.DataLayout`.
 Ids are lowercase UUIDs. Files whose names start with `.` or end with `.tmp`
 are unfinished atomic writes and must be ignored.
 
-Only `base_network/*.osm`, `base.net.xml` and their `.meta.json` files are in
-Git. Everything else under `auris-data/` is ignored.
+Only `base_network/*.osm`, `base.net.xml`, `manifest.json` and `*.meta.json`
+files are in Git. Everything else under `auris-data/` is ignored.
 
 ## 2. Base network files
 
 | File | Made by | Command |
 |---|---|---|
-| `midtown_east.osm` | SCRUM-5 (OSMnx) | `python -m auris.cli.bootstrap_network` |
-| `base.net.xml` | SCRUM-6 (netconvert, `config/sumo/netconvert.netccfg`) | `python -m auris.cli.build_base_network` |
-| `*.meta.json` | the same commands | SHA-256 checksums, source versions, topology stats |
+| `midtown_east.osm` | SCRUM-5 / SCRUM-30 (OSMnx) | `python -m auris.cli.bootstrap_network` |
+| `base.net.xml` | SCRUM-6 / SCRUM-30 (netconvert, `config/sumo/netconvert.netccfg`) | `python -m auris.cli.bootstrap_network` (or `python -m auris.cli.build_base_network` from local `.osm`) |
+| `manifest.json` | SCRUM-30 (HLD §3.4.4 manifest) | `python -m auris.cli.bootstrap_network` / `python -m auris.cli.build_base_network` |
+| `*.meta.json` | the same commands | per-artifact SHA-256 checksums, source versions, topology stats |
 
 `base.net.xml` must never change during normal use (MK2). Each scenario works
 on its own copy.

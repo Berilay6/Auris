@@ -41,7 +41,8 @@ subprocess), R13 (run time), R16 (Docker portability)
   call `auris.sumo.cli.run_tool()`. Never start a SUMO tool with `subprocess`
   directly, and never use `shell=True` or `os.system` in `backend/auris/`
   (`tests/unit/test_no_shell_calls.py` checks this). Only the offline
-  base-network tool (`auris.cli.build_base_network`) keeps its own calls
+  base-network bootstrap tools (`auris.network.bootstrap`,
+  `auris.cli.bootstrap_network`, `auris.cli.build_base_network`) keep their own calls
   (`run_netconvert`, `--version`, `sumo-gui`).
 - The tool list in `run_tool()` is closed: `netconvert`, `od2trips`,
   `duarouter`, `sumo`. Do not add `randomTrips` (prototype only, SCRUM-7) or
@@ -116,3 +117,4 @@ subprocess), R13 (run time), R16 (Docker portability)
 | 2026-12-06 | SCRUM-7 | Moved: the five rows above (B2, B4, B8, C2, C5) came from `docs/open-decisions-scrum-7.md`, which was then deleted | Kaan |
 | 2026-12-09 | SCRUM-25 | `PyYAML==6.0.3` added to `base.txt`; a `base.txt` change rebuilds both the api and worker images | Beril |
 | 2026-12-13 | SCRUM-35 | Correction: B4 (period 300 s, 24 intervals) stays, but no code relies on 24 intervals; the parser reads them from the file (R7 window is selectable) | Beril |
+| 2026-12-14 | SCRUM-30 | Clarified offline base-network exception in SUMO calls to include `auris.network.bootstrap` and `cli.bootstrap_network` | Yankı |

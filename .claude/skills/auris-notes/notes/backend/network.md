@@ -1,20 +1,27 @@
 # backend/auris/network (base network)
 
-Code: `backend/auris/network/`, `backend/auris/cli/build_base_network.py`,
+Code: `backend/auris/network/`, `backend/auris/cli/bootstrap_network.py`,
+`backend/auris/cli/build_base_network.py`,
 `config/sumo/netconvert.netccfg`, `config/sumo/osm-speeds.typ.xml`,
 `config/pilot_region.yaml`, `auris-data/base_network/` ·
 Architecture decisions: HLD MK2 (immutable base network), TH3 / R5 (checksum)
 
 The base network `auris-data/base_network/base.net.xml` is built once from the
 OSM snapshot and never changes during normal use. Every scenario works on its
-own copy. Its `.meta.json` holds SHA-256 checksums of the network and of every
+own copy. `manifest.json` (and legacy `*.meta.json`) holds SHA-256 checksums of the network and of every
 input, so anyone can check that the network is the agreed one.
 
 ## Rules
 
-- Generate `base.net.xml` only with `python -m auris.cli.build_base_network`.
-  Never edit it by hand or open and save it in an editor. Commit it together
-  with its `.meta.json`.
+- Initialize `base_network/` with `python -m auris.cli.bootstrap_network`
+  (OSM download → `netconvert` → `manifest.json`), or rebuild from an existing
+  `.osm` with `python -m auris.cli.build_base_network`. Never edit generated
+  files by hand or overwrite existing `base_network/` files without `--force`.
+  Commit `*.osm`, `base.net.xml`, `manifest.json` and `*.meta.json` together.
+- Read the canonical base-network SHA-256 (`base_network.sha256`) and provenance
+  metadata (boundary, OSM snapshot/download dates, ODbL attribution, OSMnx and
+  SUMO versions) from `auris-data/base_network/manifest.json`. Keep `*.meta.json`
+  files alongside it for backwards compatibility.
 - Files in `auris-data/base_network/` are `-text` in `.gitattributes`. Write
   generated text with LF line endings only (`atomic_write_text` /
   `atomic_write_json`); never use `Path.write_text`, which writes CRLF on Windows.
@@ -56,3 +63,5 @@ input, so anyone can check that the network is the agreed one.
 | 2026-11-29 | SCRUM-6 | `highway.primary_link` stays in the network (A7) | Beril |
 | 2026-11-29 | SCRUM-6 | Segment = SUMO edge (one direction of one block); pilot network: 101 (A5) | Beril |
 | 2026-11-29 | SCRUM-6 | Boundary junctions that are not strongly connected are accepted; handled in demand generation (A6) | Beril |
+| 2026-12-14 | SCRUM-30 | Unified OSM download, netconvert and manifest write in `auris.network.bootstrap` (`cli.bootstrap_network`); `--force` required to overwrite | Yankı |
+| 2026-12-14 | SCRUM-30 | Added `base_network/manifest.json` (HLD §3.4.4) as canonical checksum and audit record alongside legacy `*.meta.json` | Yankı |
