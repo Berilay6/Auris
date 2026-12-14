@@ -58,6 +58,14 @@ input, so anyone can check that the network is the agreed one.
   (`laneCount`, `speedLimit` in km/h); node properties carry `nodeId`,
   `junctionType` (`TRAFFIC_LIGHT`, `PRIORITY`, `ROUNDABOUT`, `DEAD_END`),
   `incomingEdges` and `outgoingEdges` (internal `:` junctions excluded).
+- Build and delete per-scenario working network copies only with
+  `auris.network.copy_manager.CopyManager` (`create_working_copy`,
+  `delete_working_copy`, constants `MODIFIED_NETWORK_FILE`,
+  `MODIFIED_NETWORK_META_FILE`). Every run verifies `base.net.xml` against
+  `manifest.json` (`base_network.sha256`), writes a fresh atomic
+  `scenarios/<id>/modified.net.xml` plus `modified.net.xml.meta.json`
+  (`WorkingCopyMeta` with `baseNetworkSha256`), and never writes inside
+  `base_network/` (HLD MK2, §3.5.2, §3.6.3).
 
 ## Decision log
 
@@ -73,3 +81,4 @@ input, so anyone can check that the network is the agreed one.
 | 2026-12-14 | SCRUM-30 | Unified OSM download, netconvert and manifest write in `auris.network.bootstrap` (`cli.bootstrap_network`); `--force` required to overwrite | Yankı |
 | 2026-12-14 | SCRUM-30 | Added `base_network/manifest.json` (HLD §3.4.4) as canonical checksum and audit record alongside legacy `*.meta.json` | Yankı |
 | 2026-12-14 | SCRUM-31 | `geojson_exporter.net_to_network_layers()` exports both `edges` (101) and `nodes` (57, `JunctionType` values) in one `sumolib` pass | Yankı |
+| 2026-12-14 | SCRUM-32 | Per-scenario working copies (`scenarios/<id>/modified.net.xml` + `.meta.json` with `baseNetworkSha256`) are regenerated atomically from verified `base.net.xml` via `CopyManager` | Yankı |
