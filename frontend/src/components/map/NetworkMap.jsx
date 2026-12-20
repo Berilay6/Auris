@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
-import { MapContainer, Polygon, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Pane, Polygon, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
 import { OFFLINE_ATTRIBUTION, PILOT_BOUNDARY_STYLE, PILOT_REGION } from '../../constants/mapConfig.js';
 import OsmNetworkLayer from './OsmNetworkLayer.jsx';
 import PilotBoundaryLayer from './PilotBoundaryLayer.jsx';
 import SumoNetworkLayer from './SumoNetworkLayer.jsx';
 import EdgeInfoBox from './EdgeInfoBox.jsx';
+
+// Above Leaflet's overlayPane (400, OSM base map) and below markerPane (600, labels
+// and signals), so the SUMO edges stay visible whichever data file loads first.
+const SUMO_PANE_STYLE = { zIndex: 450 };
 
 function OfflineAttributionAndClickClear({ onElementSelect }) {
   const map = useMap();
@@ -89,7 +93,9 @@ export default function NetworkMap({
         />
 
         {/* 2b. SUMO edge katmanı (network.geojson) – vurgulama ve edge seçimi */}
-        <SumoNetworkLayer selectedElement={selectedElement} onElementSelect={onElementSelect} />
+        <Pane name="sumo-network" style={SUMO_PANE_STYLE}>
+          <SumoNetworkLayer selectedElement={selectedElement} onElementSelect={onElementSelect} />
+        </Pane>
 
         {/* 3. Pilot bölge kesikli dış çerçevesi (yolların üstünde net görünmesi için) */}
         {showBoundary && boundary?.length > 0 && (

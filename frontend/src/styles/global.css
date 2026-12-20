@@ -299,7 +299,7 @@ body {
 /* SCRUM-21 – seçili SUMO edge bilgi kutusu */
 .edge-info-box {
   position: absolute;
-  top: 12px;
+  top: 52px; /* Below .api-status, which sits in the same corner */
   right: 12px;
   z-index: 1000;
   min-width: 200px;
