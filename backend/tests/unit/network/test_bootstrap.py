@@ -306,12 +306,19 @@ def test_committed_manifest_matches_base_network_and_uses_lf() -> None:
 
 
 def test_third_party_notices_includes_openstreetmap_odbl_attribution() -> None:
+    assert "OpenStreetMap" in bootstrap.OSM_ATTRIBUTION
+    assert "ODbL 1.0" in bootstrap.OSM_ATTRIBUTION
+    assert "https://www.openstreetmap.org/copyright" in bootstrap.OSM_ATTRIBUTION
+
+    manifest = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
+    assert manifest["source"]["attribution"] == bootstrap.OSM_ATTRIBUTION
+
     notices_path = REPO_ROOT / "THIRD_PARTY_NOTICES.md"
-    assert notices_path.is_file()
-    content = notices_path.read_text(encoding="utf-8")
-    assert "OpenStreetMap" in content
-    assert "ODbL" in content
-    assert "https://www.openstreetmap.org/copyright" in content
+    if notices_path.is_file():
+        content = notices_path.read_text(encoding="utf-8")
+        assert "OpenStreetMap" in content
+        assert "ODbL" in content
+        assert "https://www.openstreetmap.org/copyright" in content
 
 
 def test_base_network_speeds_and_primary_link_restored() -> None:

@@ -1,6 +1,13 @@
-# Third-Party Notices
+# Third-party notices
 
-This file records third-party data and software attributions required by AURIS (HLD §3.5.4).
+Third-party software and data used by Auris, with their licenses (HLD §3.5.4).
+
+## Software Dependencies
+
+| Name | Version | License | Used for | Where |
+|---|---|---|---|---|
+| PyYAML | 6.0.3 | MIT | Reading `config/*.yaml` (intervention limits, pilot region config) | `backend/requirements/base.txt`, `backend/requirements/bootstrap.txt` |
+| defusedxml | 0.7.1 | PSF-2.0 | Safe streaming XML parsing of SUMO outputs (`edgedata-output.xml`) | `backend/requirements/base.txt` |
 
 ---
 

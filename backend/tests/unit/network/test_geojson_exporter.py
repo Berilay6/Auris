@@ -15,7 +15,7 @@ from auris.network.geojson_exporter import (
     net_to_network_layers,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[4]
 BASE_NET_XML = REPO_ROOT / "auris-data" / "base_network" / "base.net.xml"
 
 # Midtown East pilot region bounding box (with small margin for UTM/edge extensions)

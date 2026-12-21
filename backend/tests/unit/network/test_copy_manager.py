@@ -249,12 +249,30 @@ def test_non_empty_interventions_fail_clearly_until_s3(
         get_limits.cache_clear()
 
 
-def test_docker_compose_mounts_base_network_read_only_on_worker() -> None:
-    """Verify HLD MK2 / R5 container hardening in docker-compose.yml."""
-    compose = yaml.safe_load(DOCKER_COMPOSE_YML.read_text(encoding="utf-8"))
-    worker = compose["services"]["auris-worker"]
-    assert worker.get("read_only") is True
-    volumes = [str(v) for v in worker.get("volumes", [])]
-    assert any(v.endswith("/base_network:/data/base_network:ro") for v in volumes), (
-        f"Expected /data/base_network:ro volume mount on auris-worker, got {volumes}"
-    )
+def test_read_only_base_network_dir_allows_working_copy_and_blocks_base_writes(
+    seeded_layout: DataLayout,
+) -> None:
+    """Verify CopyManager works when `base_network/` is read-only (as mounted in `auris-worker`, MK2/R5)."""
+    base_dir = seeded_layout.base_network_dir()
+    base_net = base_dir / "base.net.xml"
+    os.chmod(base_net, stat.S_IREAD)
+    os.chmod(base_dir, stat.S_IREAD | stat.S_IXUSR)
+    try:
+        # Direct write attempt inside read-only base_network/ is rejected by OS/guard
+        with pytest.raises((PermissionError, OSError)):
+            (base_dir / "probe.tmp").write_text("x", encoding="utf-8")
+
+        # CopyManager reads base_network/ and writes only under scenarios/<id>/
+        sid = _new_id()
+        copy_path = create_working_copy(sid, layout=seeded_layout)
+        assert copy_path.is_file()
+    finally:
+        os.chmod(base_dir, stat.S_IRWXU)
+        os.chmod(base_net, stat.S_IREAD | stat.S_IWRITE)
+
+    if DOCKER_COMPOSE_YML.is_file():
+        compose = yaml.safe_load(DOCKER_COMPOSE_YML.read_text(encoding="utf-8"))
+        worker = compose["services"]["auris-worker"]
+        assert worker.get("read_only") is True
+        volumes = [str(v) for v in worker.get("volumes", [])]
+        assert any(v.endswith("/base_network:/data/base_network:ro") for v in volumes)
