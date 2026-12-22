@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NetworkMap from '../components/map/NetworkMap.jsx';
-import ApiStatusBadge from '../components/common/ApiStatusBadge.jsx';
+import SystemStatusBadge from '../components/common/SystemStatusBadge.jsx';
+import DemandWarningBanner from '../components/common/DemandWarningBanner.jsx';
+import DataSourcesPopover from '../components/common/DataSourcesPopover.jsx';
 import KpiCards from '../components/panels/KpiCards.jsx';
 import TimeRangePicker from '../components/panels/TimeRangePicker.jsx';
 import { PILOT_REGION } from '../constants/mapConfig.js';
@@ -18,7 +20,7 @@ async function loadOsmNetwork(signal) {
   return parseOsmXml(xmlText);
 }
 
-// S1 başlangıç KPI kartları – simülasyon/AS2 yanıtıyla güncellenecek.
+// Placeholder KPI cards until simulation results are available.
 const PLACEHOLDER_KPIS = [
   { key: 'totalVehicles', label: 'Toplam Araç', value: '1,284' },
   { key: 'avgSpeed', label: 'Ort. Hız', value: '23 km/s' },
@@ -26,24 +28,24 @@ const PLACEHOLDER_KPIS = [
 ];
 
 /**
- * S1 – Harita Paneli (Map Dashboard)
- * Sol %80: NetworkMap (/data/midtown_east.osm çevrimdışı yol ağı)
- * Sağ %20: Karar Destek Paneli
+ * S1 map dashboard: the map (left 80%, offline midtown_east.osm road network)
+ * and the decision support panel (right 20%).
+ *
+ * @param {object} props
+ * @param {object} props.systemStatus GET /api/system/status body loaded by App
  */
-export default function MapDashboardScreen() {
+export default function MapDashboardScreen({ systemStatus }) {
   const mapRef = useRef(null);
 
-  // --- Temel S1 state'leri ---
   const [selectedTimeWindow, setSelectedTimeWindow] = useState(DEFAULT_TIME_WINDOW_ID);
   const [activeScenario] = useState({ id: 'base', name: 'Base Scenario' });
   const [kpis, setKpis] = useState(PLACEHOLDER_KPIS); // eslint-disable-line no-unused-vars
 
-  // --- Yol ağı & seçim (Edge/Node katmanı + S2 Drawer) ---
   const [network, setNetwork] = useState(null);
   const [isRegionLoading, setIsRegionLoading] = useState(true);
   const [selectedElement, setSelectedElement] = useState(null);
 
-  // `public/data/midtown_east.osm` dosyasını sayfa açılışında fetch ile yükleyip ayrıştır
+  // Load and parse public/data/midtown_east.osm when the screen opens
   useEffect(() => {
     const controller = new AbortController();
     setIsRegionLoading(true);
@@ -64,7 +66,7 @@ export default function MapDashboardScreen() {
     return () => controller.abort();
   }, []);
 
-  // --- Simülasyon (sonraki görev: S3/S3b modalları, Heatmap, S5 pinleri) ---
+  // Simulation state, used later by the S3 modals, the heat map and the S5 pins
   // simulationStatus: 'idle' | 'running' | 'succeeded' | 'failed'
   const [simulationStatus] = useState('idle'); // eslint-disable-line no-unused-vars
   const [results] = useState(null); // eslint-disable-line no-unused-vars
@@ -73,7 +75,7 @@ export default function MapDashboardScreen() {
 
   const handleElementSelect = useCallback((element) => {
     setSelectedElement(element);
-    // S2: element seçildiğinde InterventionDrawer açılacak (isDrawerOpen = !!selectedElement)
+    // S2: selecting an element will open the InterventionDrawer (isDrawerOpen = !!selectedElement)
   }, []);
 
   const handleLoadRegion = useCallback(async () => {
@@ -86,7 +88,7 @@ export default function MapDashboardScreen() {
       if (mapRef.current && PILOT_REGION.boundary?.length) {
         mapRef.current.fitBounds(PILOT_REGION.boundary, { padding: [36, 36] });
       }
-      // TODO: AS2 hazır olduğunda networkApi.fetchNetwork({ timeWindow: selectedTimeWindow })
+      // TODO: load the network with networkApi.fetchNetwork({ timeWindow: selectedTimeWindow }) once AS2 is ready
     } catch (err) {
       console.error('[MapDashboardScreen] OSM verisi yüklenemedi:', err);
     } finally {
@@ -96,7 +98,6 @@ export default function MapDashboardScreen() {
 
   return (
     <div className="dashboard">
-      {/* Sol %80 – Harita */}
       <main className="dashboard__map">
         <NetworkMap
           network={network}
@@ -106,12 +107,12 @@ export default function MapDashboardScreen() {
             mapRef.current = mapInstance;
           }}
         >
-          {/* <CongestionLayer />, <AlertMarker /> buraya eklenecek */}
+          {/* Future layers: <CongestionLayer />, <AlertMarker /> */}
         </NetworkMap>
-        <ApiStatusBadge />
+        <DemandWarningBanner demand={systemStatus.demand} />
+        <SystemStatusBadge systemStatus={systemStatus} />
       </main>
 
-      {/* Sağ %20 – Karar Destek Paneli */}
       <aside className="dashboard__sidebar">
         <header className="sidebar__header">
           <h1>TOBB ETÜ</h1>
@@ -143,9 +144,11 @@ export default function MapDashboardScreen() {
             {isRegionLoading ? 'Yükleniyor…' : 'Bölgeyi Yükle'}
           </button>
         </section>
+
+        <DataSourcesPopover />
       </aside>
 
-      {/* S2 InterventionDrawer, S3 SimulationProgressModal, S3b ValidationErrorModal buraya eklenecek */}
+      {/* Future overlays: S2 InterventionDrawer, S3 SimulationProgressModal, S3b ValidationErrorModal */}
     </div>
   );
 }

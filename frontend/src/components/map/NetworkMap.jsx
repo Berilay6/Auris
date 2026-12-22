@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { MapContainer, Pane, Polygon, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
-import { OFFLINE_ATTRIBUTION, PILOT_BOUNDARY_STYLE, PILOT_REGION } from '../../constants/mapConfig.js';
+import { MAP_ATTRIBUTION, PILOT_BOUNDARY_STYLE, PILOT_REGION } from '../../constants/mapConfig.js';
 import OsmNetworkLayer from './OsmNetworkLayer.jsx';
 import PilotBoundaryLayer from './PilotBoundaryLayer.jsx';
 import SumoNetworkLayer from './SumoNetworkLayer.jsx';
@@ -10,14 +10,14 @@ import EdgeInfoBox from './EdgeInfoBox.jsx';
 // and signals), so the SUMO edges stay visible whichever data file loads first.
 const SUMO_PANE_STYLE = { zIndex: 450 };
 
-function OfflineAttributionAndClickClear({ onElementSelect }) {
+function MapAttributionAndClickClear({ onElementSelect }) {
   const map = useMap();
 
   useEffect(() => {
     map.attributionControl?.setPrefix('Leaflet');
-    map.attributionControl?.addAttribution(OFFLINE_ATTRIBUTION);
+    map.attributionControl?.addAttribution(MAP_ATTRIBUTION);
     return () => {
-      map.attributionControl?.removeAttribution(OFFLINE_ATTRIBUTION);
+      map.attributionControl?.removeAttribution(MAP_ATTRIBUTION);
     };
   }, [map]);
 
@@ -29,25 +29,25 @@ function OfflineAttributionAndClickClear({ onElementSelect }) {
 }
 
 /**
- * NetworkMap – `midtown_east.osm` dosyasından internet bağlantısı gerektirmeden
- * çizilen interaktif harita (S1 sol alan).
+ * NetworkMap – interactive map drawn offline from `midtown_east.osm`
+ * (left area of S1).
  *
- * Sunum bileşenidir; hesaplama yapmaz. Gelecek katmanlar `children` olarak
- * MapContainer içine enjekte edilir:
- *   - Isı haritası        -> <CongestionLayer results />
- *   - S5 darboğaz pinleri -> <AlertMarker alerts />
+ * Presentation only; it computes nothing. Future layers are passed as
+ * `children` into the MapContainer:
+ *   - heat map           -> <CongestionLayer results />
+ *   - S5 bottleneck pins -> <AlertMarker alerts />
  *
  * @param {object}   props
- * @param {Array<[number, number]>} [props.boundary] Pilot bölge poligonu
- * @param {[number, number]} [props.center]   Yedek harita merkezi
- * @param {number}   [props.zoom]             Yedek zoom seviyesi
- * @param {boolean}  [props.showBoundary]     Pilot bölge sınırını çiz
- * @param {string}   [props.overlayLabel]     Sol üst bilgi etiketi
- * @param {object|null} [props.network]       Ayrıştırılmış `midtown_east.osm` ağ verisi
- * @param {object|null} [props.selectedElement] Seçili edge/node ({ id, type, ... })
- * @param {(el: object|null) => void} [props.onElementSelect] Eleman seçimi callback'i
- * @param {(map: L.Map) => void} [props.onMapReady] Leaflet map örneğine erişim
- * @param {React.ReactNode} [props.children]  Ek harita katmanları
+ * @param {Array<[number, number]>} [props.boundary] Pilot region polygon
+ * @param {[number, number]} [props.center]   Fallback map centre
+ * @param {number}   [props.zoom]             Fallback zoom level
+ * @param {boolean}  [props.showBoundary]     Draw the pilot region boundary
+ * @param {string}   [props.overlayLabel]     Top-left info label
+ * @param {object|null} [props.network]       Parsed `midtown_east.osm` network
+ * @param {object|null} [props.selectedElement] Selected edge/node ({ id, type, ... })
+ * @param {(el: object|null) => void} [props.onElementSelect] Selection callback
+ * @param {(map: L.Map) => void} [props.onMapReady] Access to the Leaflet map instance
+ * @param {React.ReactNode} [props.children]  Extra map layers
  */
 export default function NetworkMap({
   boundary = PILOT_REGION.boundary,
@@ -77,14 +77,14 @@ export default function NetworkMap({
         style={{ width: '100%', height: '100%' }}
         ref={onMapReady}
       >
-        <OfflineAttributionAndClickClear onElementSelect={onElementSelect} />
+        <MapAttributionAndClickClear onElementSelect={onElementSelect} />
         <ZoomControl position="bottomleft" />
 
-        {/* 1. Pilot bölge ada dolgusu (yolların altında) */}
+        {/* 1. Pilot region block fill (under the roads) */}
         {showBoundary && <PilotBoundaryLayer boundary={boundary} />}
 
-        {/* 2. midtown_east.osm yol ağı, tek yön okları, sokak isimleri ve trafik ışıkları */}
-        {/*    (SCRUM-21: altlık; seçim artık SUMO katmanından yapılır) */}
+        {/* 2. OSM base layer: roads, one-way arrows, street names, traffic lights.
+               Not selectable; selection comes from the SUMO layer. */}
         <OsmNetworkLayer
           network={network}
           selectedElement={selectedElement}
@@ -92,17 +92,16 @@ export default function NetworkMap({
           interactive={false}
         />
 
-        {/* 2b. SUMO edge katmanı (network.geojson) – vurgulama ve edge seçimi */}
+        {/* 2b. SUMO edge layer (network.geojson): hover highlight and edge selection */}
         <Pane name="sumo-network" style={SUMO_PANE_STYLE}>
           <SumoNetworkLayer selectedElement={selectedElement} onElementSelect={onElementSelect} />
         </Pane>
 
-        {/* 3. Pilot bölge kesikli dış çerçevesi (yolların üstünde net görünmesi için) */}
+        {/* 3. Dashed pilot boundary, drawn above the roads so it stays visible */}
         {showBoundary && boundary?.length > 0 && (
           <Polygon positions={boundary} pathOptions={PILOT_BOUNDARY_STYLE} interactive={false} />
         )}
 
-        {/* Gelecek katmanlar: ısı haritası, uyarı pinleri */}
         {children}
       </MapContainer>
 

@@ -1,5 +1,5 @@
 /* ==========================================================
-   AURIS – Global reset & S1 Map Dashboard stilleri
+   AURIS – global reset and S1 map dashboard styles
    ========================================================== */
 
 :root {
@@ -16,6 +16,9 @@
   --color-danger: #991b1b;
   --color-danger-bg: #fee2e2;
   --color-danger-border: #fca5a5;
+  --color-warning: #92400e;
+  --color-warning-bg: #fef3c7;
+  --color-warning-border: #fcd34d;
   --font-sans: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -41,7 +44,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Leaflet reset & çevrimdışı zemin ---------- */
+/* ---------- Leaflet reset and offline background ---------- */
 .leaflet-container {
   width: 100%;
   height: 100%;
@@ -58,7 +61,7 @@ body {
   margin: 0;
 }
 
-/* ---------- midtown_east.osm çevrimdışı katman stilleri ---------- */
+/* ---------- Offline midtown_east.osm layer styles ---------- */
 .osm-street-label-wrapper {
   pointer-events: none !important;
 }
@@ -101,7 +104,7 @@ body {
   color: var(--color-text);
 }
 
-/* ---------- S1 Ana düzen ---------- */
+/* ---------- S1 main layout ---------- */
 .dashboard {
   display: flex;
   width: 100vw;
@@ -130,12 +133,12 @@ body {
   overflow-y: auto;
 }
 
-/* ---------- Harita overlay etiketi ---------- */
+/* ---------- Map overlay label ---------- */
 .map-overlay-label {
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 1000; /* Leaflet pane'lerinin üzerinde */
+  z-index: 1000; /* Above the Leaflet panes */
   padding: 8px 12px;
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--color-border);
@@ -147,7 +150,7 @@ body {
   pointer-events: none;
 }
 
-/* ---------- Sidebar bileşenleri ---------- */
+/* ---------- Sidebar components ---------- */
 .sidebar__header h1 {
   margin: 0;
   font-size: 22px;
@@ -218,7 +221,7 @@ body {
 }
 
 .sidebar__controls {
-  margin-top: auto; /* Kontrolleri panelin altına iter */
+  margin-top: auto; /* Pushes the controls down the panel */
   padding-top: 16px;
   display: flex;
   flex-direction: column;
@@ -282,6 +285,10 @@ body {
   font-weight: 600;
   color: var(--color-muted);
   pointer-events: none;
+  /* One line, so .edge-info-box below keeps its fixed offset */
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
 }
 
 .api-status--ok {
@@ -296,7 +303,42 @@ body {
   color: var(--color-danger);
 }
 
-/* SCRUM-21 – seçili SUMO edge bilgi kutusu */
+.api-status__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.api-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.api-status__dot--ok { background: var(--color-success); }
+.api-status__dot--down { background: var(--color-danger); }
+
+/* ---------- Demand missing warning (top centre of the map) ---------- */
+.demand-warning {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: 420px;
+  padding: 6px 12px;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-warning);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---------- Selected SUMO edge info box ---------- */
 .edge-info-box {
   position: absolute;
   top: 52px; /* Below .api-status, which sits in the same corner */
@@ -320,3 +362,87 @@ body {
   position: absolute; top: 4px; right: 6px;
   border: none; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: #64748b;
 }
+
+/* ---------- Setup required / backend unreachable screen ---------- */
+.setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  padding: 24px;
+  background: var(--color-panel-bg);
+}
+
+.setup-screen__card {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px 32px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-danger-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.setup-screen__card p { margin: 0 0 12px; }
+
+.setup-screen__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-danger);
+}
+
+.setup-screen__title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--color-navy);
+}
+
+.setup-screen__command {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: var(--color-navy);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 13px;
+  user-select: all; /* One click selects the whole command for copying */
+}
+
+.setup-screen__hint {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.setup-screen__checking {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* ---------- About / data sources disclosure (sidebar bottom) ---------- */
+.data-sources {
+  margin-top: auto; /* Pushes the box to the bottom of the sidebar column */
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.data-sources__toggle {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+.data-sources__body { margin-top: 8px; }
+.data-sources__body dl { margin: 0; }
+.data-sources__body dt { margin-top: 6px; font-weight: 600; color: var(--color-text); }
+.data-sources__body dd { margin: 2px 0 0; }
+.data-sources__body a { color: var(--color-navy); }
+.data-sources__note { margin: 8px 0 0; }
