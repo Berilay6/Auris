@@ -48,7 +48,9 @@ from auris.domain.result import (
     Alert,
     AlertSeverity,
     MetricResult,
+    ResultComparison,
     ResultNotAllowedError,
+    ResultWarning,
     ensure_result_allowed,
 )
 from auris.domain.scenario import Scenario, ScenarioType
@@ -86,7 +88,9 @@ __all__ = [
     "MetricResult",
     "Node",
     "OneWayParams",
+    "ResultComparison",
     "ResultNotAllowedError",
+    "ResultWarning",
     "RoadTypeSpeedParams",
     "Scenario",
     "ScenarioType",

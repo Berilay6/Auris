@@ -50,6 +50,24 @@ backend. The `/api` prefix is not removed on the way.
   `BASE_NETWORK_CORRUPT` → `python -m auris.cli.build_base_network --force`
   (rebuilds offline from the local `midtown_east.osm` and keeps the edge ids).
   Change the backend and `frontend/src/constants/systemStatus.js` in the same commit.
+- `docs/api/openapi.md` is the API contract. Read it before you write a route
+  or call one. Change a path, body, status or error code only after the team
+  agrees, and update the document, the route and
+  `backend/tests/unit/api/test_openapi_contract.py` in the same commit.
+- Backend routes send errors only with `raise ApiError(code)` from
+  `auris/api/error_handlers.py`, and list their codes with
+  `responses=error_responses(...)`. Status and texts live in `ERROR_CATALOG`
+  (`auris/api/schemas/errors.py`); add a new code there first. Exception:
+  `routes/network.py` repeats the texts of its two codes; change both places.
+- Status codes: 400 the request is wrong (never FastAPI's 422), 404 the thing
+  does not exist (each with its own `code`, never 200 with `null`), 409 the
+  state does not allow it, 503 the server is not ready. A FAILED job is not an
+  HTTP error: `GET /api/jobs/{jobId}` answers 200 with `error` set.
+- API texts are English. The UI decides by `code`, never by `message`.
+- The scenario, simulate, job and result routes are stubs. Their data, the
+  special error ids and `?sample=` come from `auris/api/samples.py` and are
+  temporary. When a real service replaces a stub, keep the contract and remove
+  its samples.
 
 ## Decision log
 
@@ -66,3 +84,8 @@ backend. The `/api` prefix is not removed on the way.
 | 2026-12-22 | SCRUM-37 | System status has one reader (`App`); components get it as the `systemStatus` prop | Beril |
 | 2026-12-22 | SCRUM-37 | UI setup commands match the `/api/network` 503 `suggestion`: missing → `bootstrap_network`, corrupt → offline `build_base_network --force` | Beril |
 | 2026-12-22 | SCRUM-37 | Correction: the status badge no longer calls `/api/health`; it shows the `/api/system/status` body. `/api/health` stays for the Docker healthcheck | Beril |
+| 2026-12-23 | SCRUM-29 | `docs/api/openapi.md` is the API contract, guarded by `test_openapi_contract.py`; changes need the team's agreement | Kaan |
+| 2026-12-23 | SCRUM-29 | One error catalogue (`ERROR_CATALOG`), raised with `ApiError(code)` | Kaan |
+| 2026-12-23 | SCRUM-29 | Wrong requests are 400 `INVALID_REQUEST`, not 422; missing things are always 404 with their own `code`; a FAILED job answers 200 | Kaan |
+| 2026-12-23 | SCRUM-29 | API texts are English; clients decide by `code` | Kaan |
+| 2026-12-23 | SCRUM-29 | Stub routes with fixed samples, special error ids and `?sample=`, all temporary | Kaan |

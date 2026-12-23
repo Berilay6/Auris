@@ -88,6 +88,7 @@ def test_scenario_job_result_files(auris_data_dir: Path) -> None:
     result = MetricResult(
         job_id=job.job_id,
         generated_at=T0 + timedelta(seconds=151),
+        time_range=job.time_range,
         total_travel_time=1000.0,
         average_delay=12.5,
         density_map={"458180187#0": None, "-388696206#2": 3.25},

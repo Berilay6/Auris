@@ -10,7 +10,8 @@ from fastapi import FastAPI
 
 from auris import __version__
 from auris.api.deps import get_data_layout
-from auris.api.routes import health, network
+from auris.api.error_handlers import install_error_handlers
+from auris.api.routes import health, jobs, network, results, scenarios, simulate
 from auris.core.logging import setup_logging
 from auris.orchestration.system_status import check_system_status, inspect_base_network
 
@@ -54,8 +55,13 @@ def create_app() -> FastAPI:
         description="Akıllı Trafik Akış Simülasyonu ve Yol Tasarım Karar Destek Sistemi",
         lifespan=lifespan,
     )
+    install_error_handlers(app)
     app.include_router(health.router)
     app.include_router(network.router)
+    app.include_router(scenarios.router)
+    app.include_router(simulate.router)
+    app.include_router(jobs.router)
+    app.include_router(results.router)
     return app
 
 

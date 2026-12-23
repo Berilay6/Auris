@@ -41,6 +41,7 @@ def result(**overrides: object) -> dict:
     data: dict[str, object] = {
         "jobId": JID,
         "generatedAt": "2026-12-09T07:03:00Z",
+        "timeRange": {"start": "11:00:00", "end": "13:00:00"},
         "totalTravelTime": 152340.5,
         "averageDelay": 28.0,
         "densityMap": {"-388696206#2": 12.5, "458180187#0": None},
@@ -68,7 +69,9 @@ def test_roundtrip() -> None:
     item = MetricResult.model_validate(result())
     data = item.to_json_dict()
     assert set(data) == {
-        "jobId", "generatedAt", "totalTravelTime", "averageDelay", "densityMap", "alerts",
+        "jobId", "generatedAt", "timeRange", "totalTravelTime", "averageDelay",
+        "densityMap", "speedMap", "volumeMap", "nodeDelayMap", "queueLengthMap",
+        "comparison", "alerts", "warnings",
     }
     assert set(data["alerts"][0]) == {"alertId", "targetNodeId", "delayRatio", "severity"}
     assert MetricResult.model_validate(data) == item
@@ -83,6 +86,41 @@ def test_density_map_keeps_missing_values() -> None:
 def test_result_without_alerts() -> None:
     item = MetricResult.model_validate(result(alerts=[], densityMap={}))
     assert item.alerts == [] and item.density_map == {}
+
+
+# A metric nobody calculated yet is null as a whole, not an empty map or 0.
+def test_metrics_not_calculated_are_null() -> None:
+    data = MetricResult.model_validate(result()).to_json_dict()
+    for key in ("speedMap", "volumeMap", "nodeDelayMap", "queueLengthMap", "comparison"):
+        assert data[key] is None
+    assert data["warnings"] == []
+
+
+def test_all_metrics_roundtrip() -> None:
+    full = {
+        "speedMap": {"-388696206#2": 18.2, "458180187#0": None},
+        "volumeMap": {"-388696206#2": 640, "458180187#0": 0},
+        "nodeDelayMap": {"42432847": 38.1},
+        "queueLengthMap": {"42432847": None},
+        "comparison": {
+            "baselineJobId": OTHER_JID,
+            "totalTravelTimeChangePct": -8.4,
+            "averageDelayChangePct": None,
+        },
+        "warnings": [{"code": "UNROUTED_DEMAND", "message": "3.2 % of the vehicles had no route."}],
+    }
+    data = MetricResult.model_validate(result(**full)).to_json_dict()
+    assert {key: data[key] for key in full} == full
+
+
+# jobs/ is cleaned up before results/, so the result itself must name its time range.
+def test_result_keeps_its_time_range() -> None:
+    data = MetricResult.model_validate(result()).to_json_dict()
+    assert data["timeRange"] == {"start": "11:00:00", "end": "13:00:00"}
+    without = result()
+    del without["timeRange"]
+    with pytest.raises(ValidationError, match="timeRange"):
+        MetricResult.model_validate(without)
 
 
 def test_alert_roundtrip() -> None:
@@ -101,6 +139,13 @@ def test_alert_roundtrip() -> None:
         {"jobId": "job-1"},
         {"generatedAt": "2026-12-09T07:03:00"},
         {"alerts": [alert(), alert()]},  # duplicate ids
+        {"timeRange": {"start": "22:00:00", "end": "00:00:00"}},  # crosses midnight
+        {"speedMap": {"e1": -1}},
+        {"queueLengthMap": {"": 2}},
+        {"comparison": {"averageDelayChangePct": 5.0}},  # no baselineJobId
+        {"comparison": {"baselineJobId": OTHER_JID, "averageDelayChangePct": math.inf}},
+        {"warnings": [{"code": "unrouted demand", "message": "m"}]},
+        {"warnings": [{"code": "UNROUTED_DEMAND", "message": ""}]},
     ],
 )
 def test_bad_result_refused(overrides: dict) -> None:

@@ -58,6 +58,15 @@ no ORM). Stores, API schemas and the worker all use them.
 - Domain code never reads or writes data files and never builds paths; the
   stores do. File names come from `SCENARIO_FILE`, `JOB_FILE`, `METRICS_FILE`
   in `auris.domain`.
+- `MetricResult.time_range` is required. Copy it from the job
+  (`job.time_range`), because job records are cleaned up while results stay.
+- In `MetricResult`, a metric that was not calculated is `null` as a whole
+  (`queueLengthMap: null`); an element without data is `null` inside the map.
+  Never write 0 for missing data. `densityMap` is always a map.
+- Compare a result only with the baseline of the same time range; without one,
+  `comparison` is `null`. Every time range the UI offers needs its own baseline
+  run (differs from the HLD: one baseline at setup). A `TimeRange` never
+  crosses midnight: 22:00–00:00 is refused.
 
 ## Decision log
 
@@ -76,3 +85,6 @@ no ORM). Stores, API schemas and the worker all use them.
 | 2026-12-09 | SCRUM-25 | `DEAD_END` added to `JunctionType` (pilot boundary ends, closures); never an intervention target type | Beril |
 | 2026-12-09 | SCRUM-25 | Limits in `config/interventions.yaml`: lanes 1–6, speed 10–120 km/h, junction types TRAFFIC_LIGHT/PRIORITY/ROUNDABOUT, road types primary/secondary/residential | Beril |
 | 2026-12-09 | SCRUM-25 | Checks that need the network belong to the validation gate (HLD MK3), not the domain | Beril |
+| 2026-12-23 | SCRUM-29 | `MetricResult` has all HLD metrics, `comparison`, `warnings` and a required `timeRange` copied from the job | Kaan |
+| 2026-12-23 | SCRUM-29 | A metric that was not calculated is `null`, never 0 or an empty map | Kaan |
+| 2026-12-23 | SCRUM-29 | Baseline per time range instead of one at setup (differs from the HLD); time ranges stay within one day | Kaan |
