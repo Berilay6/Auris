@@ -50,6 +50,14 @@ class DataLayout:
     def demand_dir(self) -> Path:
         return self.root / "demand"
 
+    def scenarios_dir(self) -> Path:
+        """<root>/scenarios, the parent of all scenario folders. Stores list it."""
+        return self.root / "scenarios"
+
+    def jobs_dir(self) -> Path:
+        """<root>/jobs, the parent of all job folders. Stores list it."""
+        return self.root / "jobs"
+
     def scenario_dir(self, scenario_id: str) -> Path:
         return self._child("scenarios", scenario_id)
 
