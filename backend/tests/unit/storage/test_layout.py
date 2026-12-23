@@ -30,6 +30,15 @@ def test_fixed_dirs(layout: DataLayout, tmp_path: Path) -> None:
     assert layout.demand_dir() == root / "demand"
 
 
+# The parent folders of scenarios and jobs, used for listing, are the same folders the id paths use.
+def test_area_dirs(layout: DataLayout, tmp_path: Path) -> None:
+    root = tmp_path.resolve()
+    assert layout.scenarios_dir() == root / "scenarios"
+    assert layout.jobs_dir() == root / "jobs"
+    assert layout.scenario_dir(VALID_ID).parent == layout.scenarios_dir()
+    assert layout.job_dir(VALID_ID).parent == layout.jobs_dir()
+
+
 # Each id-based method builds <root>/<area>/<id>. Runs once per area.
 @pytest.mark.parametrize(
     ("method", "area"),

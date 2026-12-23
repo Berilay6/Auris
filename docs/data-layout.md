@@ -14,9 +14,14 @@ database. Code gets every path from `auris.storage.layout.DataLayout`.
 |---|---|---|
 | `base_network/` | bootstrap commands only (read-only for the worker) | `midtown_east.osm`, `base.net.xml`, `manifest.json` and `*.meta.json` |
 | `demand/` | demand preparation (AS4) | OD matrix, trips, routes for the baseline |
-| `scenarios/<id>/` | backend | `scenario.json`, `modified.net.xml` |
-| `jobs/<id>/` | worker | one simulation run: inputs, logs, raw SUMO output |
+| `scenarios/<id>/` | backend: `ScenarioStore` writes `scenario.json`, `CopyManager` writes and deletes `modified.net.xml` | `scenario.json`, `modified.net.xml` |
+| `jobs/<id>/` | backend creates `job.json` (PENDING) when it queues a run; from then on the worker | `job.json` (status, audit copy), inputs, logs, raw SUMO output |
 | `results/<id>/` | backend / analysis | `metrics.json` sent to the client |
+
+The active scenario (the one the user has opened) is not stored in a file: it
+is kept in the backend's memory, so after a restart the base map is shown.
+`auris.storage.scenario_store.ScenarioStore` and `auris.storage.job_store.JobStore`
+read and write `scenario.json` and `job.json` (SCRUM-26).
 
 Ids are lowercase UUIDs. Files whose names start with `.` or end with `.tmp`
 are unfinished atomic writes and must be ignored.
