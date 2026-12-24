@@ -4,8 +4,8 @@ The endpoints between the frontend and the backend (SCRUM-29, HLD §3.6). Both
 sides build against this document. A running backend shows the same contract
 with forms to try it at `/docs`.
 
-Status: **draft, waiting for the team's agreement.** After that a change here
-needs the agreement of the frontend and the backend.
+Status: **agreed.** A change here needs the agreement of the frontend and the
+backend.
 
 The scenario, simulate, job and result endpoints are **stubs** today: they
 check the request and answer with fixed samples, but store nothing and never
