@@ -13,7 +13,7 @@ database. Code gets every path from `auris.storage.layout.DataLayout`.
 | Folder | Written by | Content |
 |---|---|---|
 | `base_network/` | bootstrap commands only (read-only for the worker) | `midtown_east.osm`, `base.net.xml`, `manifest.json` and `*.meta.json` |
-| `demand/` | demand preparation (AS4) | OD matrix, trips, routes for the baseline |
+| `demand/` | demand preparation (AS4): `scripts/scrum8_explore.py` downloads `sources/`, `python -m auris.cli.prepare_demand` writes `counts_clean.*` | `sources/atvc_pilot_raw.csv` (raw NYC DOT counts), `counts_clean.csv` + `counts_clean.meta.json` (cleaned counts matched to edges); later OD matrix, trips, routes for the baseline |
 | `scenarios/<id>/` | backend: `ScenarioStore` writes `scenario.json`, `CopyManager` writes and deletes `modified.net.xml` | `scenario.json`, `modified.net.xml` |
 | `jobs/<id>/` | backend creates `job.json` (PENDING) when it queues a run; from then on the worker | `job.json` (status, audit copy), inputs, logs, raw SUMO output |
 | `results/<id>/` | backend / analysis | `metrics.json` sent to the client |
@@ -22,6 +22,14 @@ The active scenario (the one the user has opened) is not stored in a file: it
 is kept in the backend's memory, so after a restart the base map is shown.
 `auris.storage.scenario_store.ScenarioStore` and `auris.storage.job_store.JobStore`
 read and write `scenario.json` and `job.json` (SCRUM-26).
+
+`counts_clean.csv` has one row per count point, direction and 15-minute
+interval: `edgeId, segmentId, direction, date, hour, minute, volume,
+matchDistanceM` (`volume` = vehicles in those 15 minutes). The meta file
+names the raw file and its SHA-256, the `base.net.xml` SHA-256, the settings,
+how many rows each cleaning rule dropped and which edge each count point got
+(SCRUM-28). Both files are written again on every run; the raw file is never
+changed.
 
 Ids are lowercase UUIDs. Files whose names start with `.` or end with `.tmp`
 are unfinished atomic writes and must be ignored.
