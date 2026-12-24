@@ -208,6 +208,29 @@ services:
     entrypoint: ["python", "-m", "pytest", "-p", "no:cacheprovider"]
     command: []
 
+  # --------------------------------------------------------------------------
+  # Frontend test runner — profile "test" like auris-tests, never started by
+  # `docker compose up`. Uses the test runner built into Node (node:test), so
+  # no npm package is installed. The code is mounted read-only.
+  #
+  #   docker compose run --rm auris-frontend-tests                              # all tests
+  #   docker compose run --rm auris-frontend-tests tests/api/client.test.js     # one file
+  # --------------------------------------------------------------------------
+  auris-frontend-tests:
+    image: node:22-alpine          # same image as the build stage of frontend/Dockerfile
+    profiles: ["test"]
+    <<: *hardening
+    user: "${AURIS_UID:-1000}:${AURIS_GID:-1000}"
+    # Same folder layout as the repo: a test compares the error codes with
+    # docs/api/openapi.md.
+    volumes:
+      - ./frontend:/repo/frontend:ro
+      - ./docs/api:/repo/docs/api:ro
+    working_dir: /repo/frontend
+    network_mode: "none"           # tests never reach the internet
+    entrypoint: ["node", "--test"]
+    command: ["tests/**/*.test.js"]
+
 # ----------------------------------------------------------------------------
 # Ağlar
 #   internal : broker ↔ backend ↔ worker  (dış dünyaya kapalı)

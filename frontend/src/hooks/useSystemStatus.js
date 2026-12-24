@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchSystemStatus } from '../api/systemApi.js';
+import { getSystemStatus } from '../api/networkApi.js';
 
 /**
  * Loads GET /api/system/status once when the app opens.
@@ -21,7 +21,7 @@ export default function useSystemStatus() {
     let ignore = false;
     setPhase('checking');
 
-    fetchSystemStatus()
+    getSystemStatus()
       .then((body) => {
         if (!ignore) {
           setStatus(body);

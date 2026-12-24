@@ -10,13 +10,30 @@ const API_PREFIX = '/api';
 
 /**
  * Error for a failed API request.
- * `status` is the HTTP status code, or null if no response was received.
+ * - `status` is the HTTP status code, or null if no response was received.
+ * - `body` is the unchanged JSON error body of the backend
+ *   (`{ code, message, suggestion }`; HTTP 400 adds `failedCheck` and
+ *   `isolatedNodes`), or null if the response was not a JSON object.
+ * - `code` is `body.code`, one of `ERROR_CODES` (constants/errorCodes.js), or
+ *   null. Decide by `code`, never by `message`.
  */
 export class ApiError extends Error {
-  constructor(message, status = null) {
+  constructor(message, status = null, body = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
+    this.code = body?.code ?? null;
+  }
+}
+
+/** Reads a JSON error body; null for anything else, such as an Nginx HTML page. */
+async function readErrorBody(response) {
+  try {
+    const body = await response.json();
+    return body !== null && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
   }
 }
 
@@ -37,9 +54,11 @@ async function request(method, path, body) {
   }
 
   if (!response.ok) {
+    const errorBody = await readErrorBody(response);
     throw new ApiError(
-      `API request failed: ${method} ${url} (${response.status})`,
+      errorBody?.message ?? `API request failed: ${method} ${url} (${response.status})`,
       response.status,
+      errorBody,
     );
   }
 
@@ -54,4 +73,9 @@ export function get(path) {
 /** Sends a POST request with a JSON body and returns the parsed JSON body. */
 export function post(path, body) {
   return request('POST', path, body);
+}
+
+/** Sends a DELETE request and returns the parsed JSON body (`delete` is a reserved word). */
+export function del(path) {
+  return request('DELETE', path);
 }
