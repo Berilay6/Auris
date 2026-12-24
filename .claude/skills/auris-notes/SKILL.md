@@ -25,7 +25,8 @@ For example, API code that writes job files must follow the storage note.
 | `backend/Dockerfile.*`, `backend/requirements/`, `backend/auris/sumo/`, `config/sumo/`, `scripts/manual_sumo_run.sh` | `notes/backend/sumo.md` |
 | `backend/tests/`, `backend/pyproject.toml` (pytest settings), the `auris-tests` service in `docker-compose.yml` | `notes/backend/tests.md` |
 | `docker-compose.yml` (all other services), `.env.example`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `frontend/Dockerfile`, frontend code that loads a data file | `notes/compose.md` |
-| `frontend/src/api/`, `backend/auris/api/`, `backend/auris/orchestration/system_status.py`, and any backend route the frontend calls | `notes/frontend/api.md` |
+| `frontend/src/api/`, `frontend/src/constants/errorCodes.js`, `frontend/src/constants/timeWindows.js`, `backend/auris/api/`, `backend/auris/orchestration/system_status.py`, and any backend route the frontend calls | `notes/frontend/api.md` |
+| `frontend/tests/`, the `test` script in `frontend/package.json`, the `auris-frontend-tests` service in `docker-compose.yml` | `notes/frontend/tests.md` |
 | `frontend/src/styles/` | `notes/frontend/styles.md` |
 | `frontend/src/components/map/`, `frontend/src/constants/mapConfig.js` | `notes/frontend/map.md` |
 

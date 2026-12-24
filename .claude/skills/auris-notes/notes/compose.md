@@ -1,7 +1,8 @@
 # Docker Compose services, startup and bootstrap
 
 Code: `docker-compose.yml` (all services except `auris-tests`, see
-`backend/tests.md`), `.env.example`, `scripts/bootstrap.sh`,
+`backend/tests.md`, and `auris-frontend-tests`, see `frontend/tests.md`),
+`.env.example`, `scripts/bootstrap.sh`,
 `scripts/bootstrap.ps1`, `frontend/Dockerfile`, and any frontend code that
 loads a data file · Architecture decision: HLD §3.3, §3.7.1 (cold start),
 R16 (Docker portability)

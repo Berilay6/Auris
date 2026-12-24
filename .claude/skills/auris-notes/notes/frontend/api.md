@@ -1,6 +1,8 @@
 # frontend/src/api
 
-Code: `frontend/src/api/`, `backend/auris/api/`, `backend/auris/orchestration/system_status.py` ·
+Code: `frontend/src/api/`, `frontend/src/constants/errorCodes.js`,
+`frontend/src/constants/timeWindows.js`, `backend/auris/api/`,
+`backend/auris/orchestration/system_status.py` ·
 Related: every backend route the frontend calls
 
 The browser talks only to the frontend origin. Vite (in development) and
@@ -9,12 +11,23 @@ backend. The `/api` prefix is not removed on the way.
 
 ## Rules
 
-- Send every backend request through `get` or `post` in
+- Send every backend request through `get`, `post` or `del` in
   `frontend/src/api/client.js`. Never call `fetch` directly in components or hooks.
 - Pass paths without the `/api` prefix, for example `get('/health')`. The client
   adds the prefix. Never write a host name such as `http://localhost:8000`.
 - A failed request throws `ApiError`. Its `status` is the HTTP status code, or
-  `null` when no response arrived.
+  `null` when no response arrived. `body` is the unchanged JSON error body, or
+  `null` when the response was not a JSON object (for example an Nginx 502 page).
+  `code` is `body.code` or `null`. Read details such as `isolatedNodes` from
+  `error.body`. The client never retries a request (HLD §3.6.3).
+- Compare `error.code` with `ERROR_CODES`, and the `error.code` of a FAILED job
+  with `JOB_ERROR_CODES`, from `frontend/src/constants/errorCodes.js`. Never
+  write a code as a string in a component. When a code is added to
+  `docs/api/openapi.md`, add it to `errorCodes.js` in the same commit;
+  `errorCodes.test.js` compares both.
+- Send a time range as `{start, end}` (the `timeRange` of an entry in
+  `frontend/src/constants/timeWindows.js`), never the entry's `id`. `start` must
+  be before `end`, so a range cannot reach midnight.
 - The client reads responses with `response.json()`. An empty body (for example
   HTTP 204) is not supported yet. Change the client before you add such an endpoint.
 - Backend: every route must be under `/api`. The health route is `GET /api/health`
@@ -89,3 +102,6 @@ backend. The `/api` prefix is not removed on the way.
 | 2026-12-23 | SCRUM-29 | Wrong requests are 400 `INVALID_REQUEST`, not 422; missing things are always 404 with their own `code`; a FAILED job answers 200 | Kaan |
 | 2026-12-23 | SCRUM-29 | API texts are English; clients decide by `code` | Kaan |
 | 2026-12-23 | SCRUM-29 | Stub routes with fixed samples, special error ids and `?sample=`, all temporary | Kaan |
+| 2026-12-24 | SCRUM-27 | `client.js` also has `del`; `ApiError` carries `code` and the unchanged `body`; no retries in the client | Kaan |
+| 2026-12-24 | SCRUM-27 | Error codes are constants in `errorCodes.js`, compared with `openapi.md` by a test | Kaan |
+| 2026-12-24 | SCRUM-27 | The UI sends `{start, end}`, not the option id; Night is 21:00–23:00 instead of 22:00–00:00 | Kaan |
