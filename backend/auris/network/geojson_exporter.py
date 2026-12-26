@@ -1,8 +1,9 @@
 """Convert a SUMO `.net.xml` road network into WGS84 GeoJSON layers (SCRUM-19, SCRUM-31; HLD AS3/AS1).
 
-In S1 `net_to_geojson()` is called by `python -m auris.cli.export_geojson` to write the static
-edge `FeatureCollection`. In S2 `net_to_network_layers()` is called by `GET /api/network` to return
-both `{edges: FeatureCollection, nodes: FeatureCollection}` from a single `sumolib` parse.
+`net_to_network_layers()` is called by `GET /api/network` to return both
+`{edges: FeatureCollection, nodes: FeatureCollection}` from a single `sumolib` parse; the map
+loads only this endpoint (SCRUM-33). `net_to_geojson()` is used by
+`python -m auris.cli.export_geojson` to write the edges to a file for manual inspection.
 """
 
 from __future__ import annotations

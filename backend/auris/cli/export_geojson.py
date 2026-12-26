@@ -1,9 +1,13 @@
-"""Export SUMO `base.net.xml` as a WGS84 GeoJSON file for the frontend (SCRUM-19).
+"""Export SUMO `base.net.xml` edges as a WGS84 GeoJSON file for manual inspection (SCRUM-19).
+
+The frontend does not read this file: the map loads the network from
+`GET /api/network` (SCRUM-33). Use the output only to look at the network in a
+GeoJSON viewer, so `--output` is required and has no default inside the repo.
 
 Usage (from the backend/ directory):
 
-    python -m auris.cli.export_geojson
-    python -m auris.cli.export_geojson --input ../auris-data/base_network/base.net.xml --output ../frontend/public/network.geojson
+    python -m auris.cli.export_geojson --output /tmp/network.geojson
+    python -m auris.cli.export_geojson --input ../auris-data/base_network/base.net.xml --output /tmp/network.geojson
 """
 
 from __future__ import annotations
@@ -17,9 +21,6 @@ from auris.network.geojson_exporter import export_network_geojson
 from auris.storage.layout import DataLayout
 
 log = logging.getLogger("auris.export_geojson")
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_OUTPUT = REPO_ROOT / "frontend" / "public" / "network.geojson"
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -37,8 +38,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_OUTPUT,
-        help=f"output GeoJSON path (default: {DEFAULT_OUTPUT})",
+        required=True,
+        help="output GeoJSON path (required; the frontend loads GET /api/network instead)",
     )
     p.add_argument(
         "--no-junctions",
