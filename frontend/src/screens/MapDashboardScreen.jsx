@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NetworkMap from '../components/map/NetworkMap.jsx';
+import NetworkStatusOverlay from '../components/map/NetworkStatusOverlay.jsx';
 import SystemStatusBadge from '../components/common/SystemStatusBadge.jsx';
 import DemandWarningBanner from '../components/common/DemandWarningBanner.jsx';
 import DataSourcesPopover from '../components/common/DataSourcesPopover.jsx';
@@ -7,6 +8,7 @@ import KpiCards from '../components/panels/KpiCards.jsx';
 import TimeRangePicker from '../components/panels/TimeRangePicker.jsx';
 import { PILOT_REGION } from '../constants/mapConfig.js';
 import { DEFAULT_TIME_WINDOW_ID, getTimeWindow } from '../constants/timeWindows.js';
+import useNetwork from '../hooks/useNetwork.js';
 import { parseOsmXml } from '../utils/osmParser.js';
 
 const OSM_DATA_URL = '/data/midtown_east.osm';
@@ -28,8 +30,10 @@ const PLACEHOLDER_KPIS = [
 ];
 
 /**
- * S1 map dashboard: the map (left 80%, offline midtown_east.osm road network)
- * and the decision support panel (right 20%).
+ * S1 map dashboard: the map (left 80%) and the decision support panel (right 20%).
+ * The map draws the offline midtown_east.osm base map and, on top of it, the
+ * SUMO base network loaded from GET /api/network (`useNetwork`, SCRUM-33).
+ * App mounts this screen only after the cold-start check passed.
  *
  * @param {object} props
  * @param {object} props.systemStatus GET /api/system/status body loaded by App
@@ -41,7 +45,10 @@ export default function MapDashboardScreen({ systemStatus }) {
   const [activeScenario] = useState({ id: 'base', name: 'Base Scenario' });
   const [kpis, setKpis] = useState(PLACEHOLDER_KPIS); // eslint-disable-line no-unused-vars
 
-  const [network, setNetwork] = useState(null);
+  const { phase: networkPhase, network: sumoNetwork, error: networkError, retry: retryNetwork } =
+    useNetwork();
+
+  const [osmNetwork, setOsmNetwork] = useState(null);
   const [isRegionLoading, setIsRegionLoading] = useState(true);
   const [selectedElement, setSelectedElement] = useState(null);
 
@@ -51,7 +58,7 @@ export default function MapDashboardScreen({ systemStatus }) {
     setIsRegionLoading(true);
     loadOsmNetwork(controller.signal)
       .then((parsed) => {
-        setNetwork(parsed);
+        setOsmNetwork(parsed);
       })
       .catch((err) => {
         if (err.name !== 'AbortError') {
@@ -81,26 +88,26 @@ export default function MapDashboardScreen({ systemStatus }) {
   const handleLoadRegion = useCallback(async () => {
     setIsRegionLoading(true);
     try {
-      if (!network) {
+      if (!osmNetwork) {
         const parsed = await loadOsmNetwork();
-        setNetwork(parsed);
+        setOsmNetwork(parsed);
       }
       if (mapRef.current && PILOT_REGION.boundary?.length) {
         mapRef.current.fitBounds(PILOT_REGION.boundary, { padding: [36, 36] });
       }
-      // TODO: load the network with networkApi.fetchNetwork({ timeWindow: selectedTimeWindow }) once AS2 is ready
     } catch (err) {
       console.error('[MapDashboardScreen] OSM verisi yüklenemedi:', err);
     } finally {
       setIsRegionLoading(false);
     }
-  }, [network]);
+  }, [osmNetwork]);
 
   return (
     <div className="dashboard">
       <main className="dashboard__map">
         <NetworkMap
-          network={network}
+          osmNetwork={osmNetwork}
+          sumoNetwork={sumoNetwork}
           selectedElement={selectedElement}
           onElementSelect={handleElementSelect}
           onMapReady={(mapInstance) => {
@@ -109,6 +116,7 @@ export default function MapDashboardScreen({ systemStatus }) {
         >
           {/* Future layers: <CongestionLayer />, <AlertMarker /> */}
         </NetworkMap>
+        <NetworkStatusOverlay phase={networkPhase} error={networkError} onRetry={retryNetwork} />
         <DemandWarningBanner demand={systemStatus.demand} />
         <SystemStatusBadge systemStatus={systemStatus} />
       </main>

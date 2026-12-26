@@ -57,6 +57,12 @@ backend. The `/api` prefix is not removed on the way.
   Never poll it: every call hashes `base.net.xml`.
 - Components never request the system status themselves. `App` passes the
   response body down as the `systemStatus` prop.
+- A failed `GET /api/network` is shown on the map with `describeNetworkError`
+  (`utils/networkLoadError.js`): no response, or a non-JSON body (Nginx
+  502/504 while the backend is down), means "backend unreachable";
+  `BASE_NETWORK_MISSING` / `BASE_NETWORK_CORRUPT` reuse the texts and commands
+  of `BASE_NETWORK_PROBLEMS` in `constants/systemStatus.js`. Retrying loads
+  only `/api/network` again, never `/api/system/status`.
 - Setup commands shown in the UI must match the `suggestion` of the
   `/api/network` 503 errors: `BASE_NETWORK_MISSING` →
   `python -m auris.cli.bootstrap_network` (downloads OSM, needs internet);
@@ -105,3 +111,4 @@ backend. The `/api` prefix is not removed on the way.
 | 2026-12-24 | SCRUM-27 | `client.js` also has `del`; `ApiError` carries `code` and the unchanged `body`; no retries in the client | Kaan |
 | 2026-12-24 | SCRUM-27 | Error codes are constants in `errorCodes.js`, compared with `openapi.md` by a test | Kaan |
 | 2026-12-24 | SCRUM-27 | The UI sends `{start, end}`, not the option id; Night is 21:00–23:00 instead of 22:00–00:00 | Kaan |
+| 2026-12-26 | SCRUM-33 | Network load errors are mapped by `code`/`status` in `describeNetworkError`; non-JSON 502/504 counts as unreachable; 503 texts come from `systemStatus.js` | Yankı |

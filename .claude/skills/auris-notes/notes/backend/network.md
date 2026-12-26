@@ -58,6 +58,9 @@ input, so anyone can check that the network is the agreed one.
   (`laneCount`, `speedLimit` in km/h); node properties carry `nodeId`,
   `junctionType` (`TRAFFIC_LIGHT`, `PRIORITY`, `ROUNDABOUT`, `DEAD_END`),
   `incomingEdges` and `outgoingEdges` (internal `:` junctions excluded).
+- `python -m auris.cli.export_geojson` is for manual inspection only and
+  requires `--output`. Never give it a default path inside the repo; the
+  frontend reads `GET /api/network`, not a file.
 - Build and delete per-scenario working network copies only with
   `auris.network.copy_manager.CopyManager` (`create_working_copy`,
   `delete_working_copy`, constants `MODIFIED_NETWORK_FILE`,
@@ -82,3 +85,4 @@ input, so anyone can check that the network is the agreed one.
 | 2026-12-14 | SCRUM-30 | Added `base_network/manifest.json` (HLD §3.4.4) as canonical checksum and audit record alongside legacy `*.meta.json` | Yankı |
 | 2026-12-14 | SCRUM-31 | `geojson_exporter.net_to_network_layers()` exports both `edges` (101) and `nodes` (57, `JunctionType` values) in one `sumolib` pass | Yankı |
 | 2026-12-14 | SCRUM-32 | Per-scenario working copies (`scenarios/<id>/modified.net.xml` + `.meta.json` with `baseNetworkSha256`) are regenerated atomically from verified `base.net.xml` via `CopyManager` | Yankı |
+| 2026-12-26 | SCRUM-33 | `export_geojson` requires `--output` and never writes into `frontend/public` | Yankı |

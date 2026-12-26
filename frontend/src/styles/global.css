@@ -338,6 +338,65 @@ body {
   pointer-events: none;
 }
 
+/* ---------- Road network loading / error box (middle of the map) ---------- */
+.network-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000; /* Above the Leaflet panes */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+
+.network-status--error {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 18px;
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.network-status__title { font-size: 14px; }
+.network-status__detail { margin: 0; font-weight: 400; color: var(--color-text); }
+
+.network-status__command {
+  padding: 4px 8px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-danger-border);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--color-text);
+  user-select: all;
+}
+
+.network-status__retry { align-self: flex-start; width: auto; margin-top: 4px; }
+
+.network-status__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-navy);
+  border-radius: 50%;
+  animation: network-status-spin 0.8s linear infinite;
+}
+
+@keyframes network-status-spin {
+  to { transform: rotate(360deg); }
+}
+
 /* ---------- Selected SUMO edge info box ---------- */
 .edge-info-box {
   position: absolute;
