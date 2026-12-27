@@ -1,6 +1,6 @@
 ---
 name: auris-task
-description: Take one Auris Jira task (SCRUM-xx) from start to finish - learn what the linked earlier tasks did, restate the task, plan with tests and an acceptance checklist, implement step by step, verify, and write the Jira handoff note. Runs only when a user types /auris-task.
+description: Take one Auris Jira task (SCRUM-xx) from start to finish - learn what the linked earlier tasks did, restate the task, plan with tests and an acceptance checklist, implement step by step, verify, record decisions with /note, suggest one commit, and write the Jira handoff note. Runs only when a user types /auris-task.
 argument-hint: "SCRUM-<n>"
 disable-model-invocation: true
 ---
@@ -17,8 +17,11 @@ infrastructure expert: explain terms the first time you use them. Code,
 comments, commit messages after the key, and file contents stay in English
 unless the file is already Turkish (docs, READMEs).
 
-The flow has 7 phases. **Never skip an approval gate (marked ⛔).** Never
+The flow has phases 0–8. **Never skip an approval gate (marked ⛔).** Never
 commit, push, change the Jira status or edit the auris-notes files yourself.
+
+The task ends with one commit. The closing order is fixed:
+**verify → decisions and `/note` → commit → handoff note.**
 
 ## Phase 0: Set up
 
@@ -114,9 +117,9 @@ For each step of the approved plan:
    If `requirements/` changed, first `docker compose build auris-backend`.
    SUMO commands run in `auris/worker:latest` (see `docs/data-layout.md`).
 3. Report in a few lines: what changed, test result, anything unexpected.
-4. Suggest a commit message `SCRUM-<n>: <short English summary>` and the files
-   to stage. **Do not commit.** The user commits.
-5. Ask whether to continue to the next step.
+   Do not suggest a commit message here: the task is committed once, in
+   Phase 7.
+4. Ask whether to continue to the next step.
 
 If a step needs something the plan did not foresee, stop and ask before
 changing the plan. If a test fails and the cause is outside the task, report
@@ -133,7 +136,31 @@ it instead of patching unrelated code.
    ✅ / ❌ / 👤 (needs the user, for example looking at the map in a browser).
 3. Show the table. The task is finished only when the user confirms every row.
 
-## Phase 6: Handoff note ⛔
+## Phase 6: Decisions and /note ⛔
+
+1. List the decisions from this task that teammates must know (rules for
+   code, file formats, ids, versions, test rules). For each: the decision,
+   the reason, and the code folder it belongs to. Leave out personal setup
+   and temporary steps.
+2. Tell the user clearly: **"Commit'ten önce `/note` çalıştır."** `/note`
+   finds these decisions in the chat, drafts the rule and the decision-log
+   row, and asks for approval. The note files go into the same commit as the
+   code.
+3. If there are no decisions to record, say so and ask the user to confirm.
+4. Wait until the user says `/note` is done (or confirms there is nothing to
+   record). Do not move to the commit before that.
+
+## Phase 7: Commit ⛔
+
+1. Run `git status` and list every file of the task, including the
+   auris-notes files that `/note` changed.
+2. Suggest **one** commit message: `SCRUM-<n>: <short English summary>`,
+   with a short body listing the main changes if the task has several steps.
+3. Give the exact files to stage. **Do not commit.** The user commits.
+4. Wait until the user says the commit is done, then read the hash with
+   `git log -1 --format="%h %s"` for the handoff note.
+
+## Phase 8: Handoff note ⛔
 
 Draft the Jira comment below in Turkish and show it. Post it with
 `addOrEditJiraIssueComment` only after approval. This note is the main input of
@@ -170,15 +197,11 @@ Sonuç: <n passed> (<date>)
 - ...
 ```
 
+Fill **Kararlar** from Phase 6 ("recorded in auris-notes: yes" for the ones
+`/note` wrote) and **Commit'ler** from Phase 7.
+
 Do not change the issue status. Offer to move it (for example to "İNCELEMEDE")
 and do it only if the user says yes.
-
-## Phase 7: Decisions for the team
-
-List the decisions from this task that teammates must know (rules for code,
-file formats, ids, versions, test rules). Leave out personal setup and
-temporary steps. Then tell the user to run `/note`: it finds these decisions in
-the chat, drafts the rule and the decision-log row, and asks for approval.
 
 ## Never
 
