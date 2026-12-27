@@ -13,7 +13,7 @@ database. Code gets every path from `auris.storage.layout.DataLayout`.
 | Folder | Written by | Content |
 |---|---|---|
 | `base_network/` | bootstrap commands only (read-only for the worker) | `midtown_east.osm`, `base.net.xml`, `manifest.json` and `*.meta.json` |
-| `demand/` | demand preparation (AS4): `scripts/scrum8_explore.py` downloads `sources/`, `python -m auris.cli.prepare_demand` writes `counts_clean.*` | `sources/atvc_pilot_raw.csv` (raw NYC DOT counts), `counts_clean.csv` + `counts_clean.meta.json` (cleaned counts matched to edges); later OD matrix, trips, routes for the baseline |
+| `demand/` | demand preparation (AS4): `scripts/scrum8_explore.py` downloads `sources/`, `python -m auris.cli.prepare_demand` writes `counts_clean.*`, `python -m auris.cli.build_volume_profile` writes `volume_profile.json` | `sources/atvc_pilot_raw.csv` (raw NYC DOT counts), `counts_clean.csv` + `counts_clean.meta.json` (cleaned counts matched to edges), `volume_profile.json` (hourly volume per edge); later OD matrix, trips, routes for the baseline |
 | `scenarios/<id>/` | backend: `ScenarioStore` writes `scenario.json`, `CopyManager` writes and deletes `modified.net.xml` | `scenario.json`, `modified.net.xml` |
 | `jobs/<id>/` | backend creates `job.json` (PENDING) when it queues a run; from then on the worker | `job.json` (status, audit copy), inputs, logs, raw SUMO output |
 | `results/<id>/` | backend / analysis | `metrics.json` sent to the client |
@@ -30,6 +30,27 @@ names the raw file and its SHA-256, the `base.net.xml` SHA-256, the settings,
 how many rows each cleaning rule dropped and which edge each count point got
 (SCRUM-28). Both files are written again on every run; the raw file is never
 changed.
+
+`volume_profile.json` (SCRUM-34) gives, for every counted edge, the mean
+volume in **vehicles per hour** for the hours 0-23 (local NYC time) in three
+profiles: `all`, `weekday` (Monday-Friday) and `weekend` (Saturday, Sunday).
+Each profile has 24 `volume` values (`null` = not counted), `sampleDays` (how
+many point-days the hour comes from) and `estimated` (`true` when a 15-minute
+slot had no data and was filled with the mean of the other slots of that
+hour). An hourly volume is the sum of the 4 slot means; count points on one
+edge are averaged, not added. `meta` names `counts_clean.csv` and its SHA-256,
+the raw and `base.net.xml` SHA-256 from `counts_clean.meta.json`, the method
+and the 07:00-09:00 top 5 edges (`peakSummary`). Read it with
+`auris.demand.volume_profile.load_volume_profile()`;
+`volume_for_range(edge, start, end)` sums the hours `start` to `end - 1` and
+returns `None` for an edge or hour without counts; with
+`allow_estimated=False` it also returns `None` when an hour of the range is
+estimated. Each `peakSummary` entry has `estimated` and `minSampleDays`, so a
+value that rests on few measurements is visible. Only 16 of the 101 edges
+have counts.
+
+    docker compose run --rm --no-deps auris-backend python -m auris.cli.prepare_demand
+    docker compose run --rm --no-deps auris-backend python -m auris.cli.build_volume_profile
 
 Ids are lowercase UUIDs. Files whose names start with `.` or end with `.tmp`
 are unfinished atomic writes and must be ignored.

@@ -20,6 +20,7 @@ For example, API code that writes job files must follow the storage note.
 | `backend/auris/storage/` and any file under the data root | `notes/backend/storage.md` |
 | `backend/auris/core/` | `notes/backend/core.md` |
 | `backend/auris/analysis/` and any code that reads a SUMO output file (`edgedata-output.xml`, `fcd-output.xml`) | `notes/backend/analysis.md` |
+| `backend/auris/demand/`, `backend/auris/cli/prepare_demand.py`, `backend/auris/cli/build_volume_profile.py`, `scripts/plot_volume_profile.py`, and any code that reads `demand/counts_clean.csv` or `demand/volume_profile.json` | `notes/backend/demand.md` |
 | `backend/auris/domain/`, `config/interventions.yaml`, and any code that reads or writes `scenario.json`, `job.json` or `metrics.json` | `notes/backend/domain.md` |
 | `backend/auris/network/`, `backend/auris/cli/bootstrap_network.py`, `backend/auris/cli/build_base_network.py`, `config/sumo/netconvert.netccfg`, `config/sumo/osm-speeds.typ.xml`, `config/pilot_region.yaml`, `auris-data/base_network/` | `notes/backend/network.md` |
 | `backend/Dockerfile.*`, `backend/requirements/`, `backend/auris/sumo/`, `config/sumo/`, `scripts/manual_sumo_run.sh` | `notes/backend/sumo.md` |

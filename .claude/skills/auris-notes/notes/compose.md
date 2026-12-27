@@ -25,6 +25,13 @@ R16 (Docker portability)
   `frontend/public/` and is loaded with `fetch`; data that the backend owns
   comes from `/api`. Check a frontend change with
   `docker compose build auris-frontend`, not only with `npm run build`.
+- `auris-backend` and `auris-worker` copy `backend/auris/` into the image at
+  build time (`COPY auris ./auris`). After a code change, run
+  `docker compose build auris-backend` (or `auris-worker`) before
+  `docker compose run ... auris-backend python -m auris.cli.<command>`;
+  otherwise the old code runs (for example "No module named
+  auris.cli.<new command>"). `auris-tests` mounts `backend/` and needs no
+  rebuild for code changes.
 
 ## Decision log
 
@@ -33,3 +40,4 @@ R16 (Docker portability)
 | 2026-11-30 | SCRUM-15 | Startup order from HLD §3.7.1; `auris-frontend` also waits for a healthy `auris-worker` | Kaan |
 | 2026-11-30 | SCRUM-15 | Bootstrap scripts (`.sh` + `.ps1`) never overwrite `.env` and wait for healthy services with `up --wait` | Kaan |
 | 2026-11-30 | SCRUM-15 / SCRUM-17 | Frontend code never imports files outside `frontend/`; the Docker build cannot see them | Kaan |
+| 2026-12-27 | SCRUM-34 | Backend and worker images hold a copy of the code: rebuild them after a code change before running a command in them | Beril |
